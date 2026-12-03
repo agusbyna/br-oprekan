@@ -41,16 +41,16 @@ export function MetricCards({ status, loading, daemonAddress }: MetricCardsProps
   }
 
   return (
-    <div className="rounded-lg border border-[#1c1f2b] bg-[#10121a] px-3.5 py-2 sm:py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-y-2 gap-x-4 text-xs font-mono">
+    <div className="rounded-lg border border-line bg-surface px-3.5 py-2 sm:py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-y-2 gap-x-4 text-xs font-mono">
       {/* Models breakdown */}
       <div className="flex items-center gap-2 shrink-0">
-        <span className="text-[#64748b]">Models:</span>
-        <span className="font-bold text-white">{usableCount}</span>
-        <span className="text-[#94a3b8] hidden lg:inline">
+        <span className="text-dim">Models:</span>
+        <span className="font-bold text-ink">{usableCount}</span>
+        <span className="text-dim hidden lg:inline">
           ({usable.length > 0 ? usable.map((p) => `${formatProviderShort(p.id)} ${p.models}`).join(" · ") : "no models"})
         </span>
         {blocked.length > 0 && (
-          <span className="text-amber-400/80 text-[11px] hidden sm:inline">
+          <span className="text-warn text-[11px] hidden sm:inline">
             ({blocked.map((p) => formatProviderShort(p.id)).join(", ")} blocked)
           </span>
         )}
@@ -58,10 +58,10 @@ export function MetricCards({ status, loading, daemonAddress }: MetricCardsProps
 
       {/* Uptime */}
       <div className="flex items-center gap-2 shrink-0">
-        <span className="text-[#64748b]">Uptime:</span>
-        <span className="font-bold text-white">{uptimeText}</span>
+        <span className="text-dim">Uptime:</span>
+        <span className="font-bold text-ink">{uptimeText}</span>
         {isOnline && (
-          <span className={`text-[11px] hidden sm:inline ${status?.security?.allowCrossProviderFailover !== false ? "text-emerald-400" : "text-[#64748b]"}`}>
+          <span className={`text-[11px] hidden sm:inline ${status?.security?.allowCrossProviderFailover !== false ? "text-ok" : "text-dim"}`}>
             ({status?.security?.allowCrossProviderFailover !== false ? "failover on" : "failover off"})
           </span>
         )}
@@ -69,8 +69,8 @@ export function MetricCards({ status, loading, daemonAddress }: MetricCardsProps
 
       {/* Egress */}
       <div className="flex items-center gap-2 shrink-0">
-        <span className="text-[#64748b]">Egress:</span>
-        <span className={`font-semibold ${status?.relay?.enabled ? "text-amber-400" : "text-emerald-400"}`}>
+        <span className="text-dim">Egress:</span>
+        <span className={`font-semibold ${status?.relay?.enabled ? "text-warn" : "text-ok"}`}>
           {status?.relay?.enabled ? "Relay" : "Direct"}
         </span>
       </div>

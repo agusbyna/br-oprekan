@@ -31,12 +31,12 @@ function Checkbox({ state, onToggle, label }: { state: "all" | "some" | "none"; 
       />
       <span
         aria-hidden="true"
-        className={`pointer-events-none inline-flex h-4 w-4 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#60a5fa] peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-[#10121a] ${
-          on ? "bg-[#2563eb] border-[#2563eb]" : "bg-[#0c0e14] border-[#242838] group-hover:border-[#3b82f6]"
+        className={`pointer-events-none inline-flex h-4 w-4 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-accent-3 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-surface ${
+          on ? "bg-accent border-accent" : "bg-inset border-line-strong group-hover:border-accent-2"
         }`}
       >
-        {state === "all" && <Check className="h-3 w-3 text-white" strokeWidth={3} />}
-        {state === "some" && <Minus className="h-3 w-3 text-white" strokeWidth={3} />}
+        {state === "all" && <Check className="h-3 w-3 text-on-accent" strokeWidth={3} />}
+        {state === "some" && <Minus className="h-3 w-3 text-on-accent" strokeWidth={3} />}
       </span>
     </span>
   );
@@ -92,10 +92,10 @@ export function AgentModelChecklist({ models, checked, onChange, onClose, search
             onClose();
           }
         }}
-        className="absolute left-0 right-0 top-full mt-1.5 rounded-xl bg-[#10121a] border border-[#1c1f2b] shadow-2xl p-2 z-30 space-y-2 max-h-[min(26rem,70vh)] flex flex-col"
+        className="absolute left-0 right-0 top-full mt-1.5 rounded-xl bg-surface border border-line shadow-2xl p-2 z-30 space-y-2 max-h-[min(26rem,70vh)] flex flex-col"
       >
         <div className="relative shrink-0">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#9393a0]" aria-hidden="true" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-dim" aria-hidden="true" />
           <input
             type="text"
             ref={searchRef}
@@ -103,24 +103,24 @@ export function AgentModelChecklist({ models, checked, onChange, onClose, search
             aria-label="Search models"
             onInput={(e) => onSearchChange((e.target as HTMLInputElement).value)}
             placeholder="Search model..."
-            className="w-full pl-8 pr-3 py-1.5 bg-[#0c0e14] border border-[#1c1f2b] rounded-lg text-xs text-white placeholder-[#8b8b96] focus:outline-none focus:border-[#2563eb]"
+            className="w-full pl-8 pr-3 py-1.5 bg-inset border border-line rounded-lg text-xs text-ink placeholder-hint focus:outline-none focus:border-accent"
           />
         </div>
 
         <div className="overflow-y-auto overflow-x-hidden pr-1 flex-1 min-h-0 space-y-1.5">
           {total === 0 ? (
-            <p className="px-2.5 py-6 text-center text-xs text-[#9393a0]">
+            <p className="px-2.5 py-6 text-center text-xs text-dim">
               No models loaded yet. Start the daemon or refresh the catalog, then come back here.
             </p>
           ) : groups.length === 0 ? (
-            <p className="px-2.5 py-6 text-center text-xs text-[#9393a0]">No models match "{searchQuery}".</p>
+            <p className="px-2.5 py-6 text-center text-xs text-dim">No models match "{searchQuery}".</p>
           ) : (
             <>
               {!query && (
-                <label className="group flex items-center gap-2.5 px-2.5 min-h-11 sm:min-h-8 rounded-lg text-xs font-semibold text-white hover:bg-[#202028] cursor-pointer">
+                <label className="group flex items-center gap-2.5 px-2.5 min-h-11 sm:min-h-8 rounded-lg text-xs font-semibold text-ink hover:bg-surface-4 cursor-pointer">
                   <Checkbox state={stateOf(models.map((m) => m.id))} onToggle={() => toggleMany(models.map((m) => m.id))} label="All models" />
                   <span className="flex-1">All models</span>
-                  <span className="font-mono text-[10px] text-[#9393a0]">{total}</span>
+                  <span className="font-mono text-[10px] text-dim">{total}</span>
                 </label>
               )}
               {groups.map((group) => {
@@ -128,23 +128,23 @@ export function AgentModelChecklist({ models, checked, onChange, onClose, search
                 return (
                   <fieldset key={group.provider} className="min-w-0 space-y-0.5">
                     <legend className="sr-only">{group.label}</legend>
-                    <label className="group flex items-center gap-2.5 px-2.5 min-h-11 sm:min-h-8 rounded-lg text-[10px] font-semibold tracking-wider uppercase text-[#8b8b96] hover:bg-[#202028] hover:text-[#d4d4d8] cursor-pointer select-none">
+                    <label className="group flex items-center gap-2.5 px-2.5 min-h-11 sm:min-h-8 rounded-lg text-[10px] font-semibold tracking-wider uppercase text-dim hover:bg-surface-4 hover:text-ink-2 cursor-pointer select-none">
                       <Checkbox state={stateOf(ids)} onToggle={() => toggleMany(ids)} label={`Every ${group.label} model${query ? " shown" : ""}`} />
                       <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${getProviderDotColor(group.provider)}`} aria-hidden="true" />
                       <span className="flex-1">{group.label}</span>
-                      <span className="font-mono text-[10px] tracking-normal text-[#9393a0]">
+                      <span className="font-mono text-[10px] tracking-normal text-dim">
                         {ids.filter((id) => set.has(id)).length}/{ids.length}
                       </span>
                     </label>
                     {group.models.map((m) => (
                       <label
                         key={m.id}
-                        className="group flex items-center gap-2.5 pl-6 pr-2.5 min-h-11 sm:min-h-8 rounded-lg text-xs text-[#d4d4d8] hover:bg-[#202028] hover:text-white cursor-pointer"
+                        className="group flex items-center gap-2.5 pl-6 pr-2.5 min-h-11 sm:min-h-8 rounded-lg text-xs text-ink-2 hover:bg-surface-4 hover:text-ink cursor-pointer"
                       >
                         <Checkbox state={set.has(m.id) ? "all" : "none"} onToggle={() => toggleMany([m.id])} />
                         <span className="font-mono truncate flex-1 min-w-0">{m.id}</span>
                         {m.reasoning && (
-                          <span className="text-[10px] px-1.5 rounded bg-emerald-950/60 text-emerald-400 shrink-0">Think</span>
+                          <span className="text-[10px] px-1.5 rounded bg-ok-soft text-ok shrink-0">Think</span>
                         )}
                       </label>
                     ))}
@@ -155,14 +155,14 @@ export function AgentModelChecklist({ models, checked, onChange, onClose, search
           )}
         </div>
 
-        <div className="shrink-0 flex items-center justify-between gap-2 border-t border-[#1c1f2b] pt-2 pl-2.5">
-          <span className="text-[11px] font-mono text-[#9393a0]" aria-live="polite">
+        <div className="shrink-0 flex items-center justify-between gap-2 border-t border-line pt-2 pl-2.5">
+          <span className="text-[11px] font-mono text-dim" aria-live="polite">
             {picked === total ? `All ${total} models` : `${picked} of ${total} models`}
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-3 min-h-11 sm:min-h-8 rounded-md bg-[#131620] hover:bg-[#1a1e2b] border border-[#1c1f2b] text-xs font-medium text-[#d4d4d8] hover:text-white cursor-pointer"
+            className="px-3 min-h-11 sm:min-h-8 rounded-md bg-surface-2 hover:bg-surface-3 border border-line text-xs font-medium text-ink-2 hover:text-ink cursor-pointer"
           >
             Done
           </button>

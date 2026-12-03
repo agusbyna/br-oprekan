@@ -7,7 +7,7 @@ const BLOCKED_TITLE = "Strict mode refuses this provider. Allow it under Setting
 function BlockedBadge() {
   return (
     <span
-      className="text-[9px] sm:text-[10px] px-1.5 py-0.2 sm:py-0.5 rounded-full border font-medium uppercase tracking-wider shrink-0 bg-amber-950/60 text-amber-300 border-amber-800/60"
+      className="text-[9px] sm:text-[10px] px-1.5 py-0.2 sm:py-0.5 rounded-full border font-medium uppercase tracking-wider shrink-0 bg-warn-soft text-warn border-warn-line"
       title={BLOCKED_TITLE}
     >
       blocked
@@ -17,11 +17,11 @@ function BlockedBadge() {
 
 export function ModelPingStatusCell({ ping }: { ping?: PingResult }) {
   if (!ping || ping.status === "idle") {
-    return <span className="text-[11px] text-[#52525b] font-mono">Untested</span>;
+    return <span className="text-[11px] text-dim font-mono">Untested</span>;
   }
   if (ping.status === "pinging") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs text-[#60a5fa] font-mono">
+      <span className="inline-flex items-center gap-1.5 text-xs text-accent-3 font-mono">
         <Loader2 className="h-3 w-3 animate-spin shrink-0" />
         <span>Pinging...</span>
       </span>
@@ -29,7 +29,7 @@ export function ModelPingStatusCell({ ping }: { ping?: PingResult }) {
   }
   if (ping.status === "ok") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-400 font-medium">
+      <span className="inline-flex items-center gap-1.5 text-xs font-mono text-ok font-medium">
         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
         <span>{ping.latencyMs}ms</span>
       </span>
@@ -37,7 +37,7 @@ export function ModelPingStatusCell({ ping }: { ping?: PingResult }) {
   }
   if (ping.status === "rate_limited") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-400 font-medium">
+      <span className="inline-flex items-center gap-1.5 text-xs font-mono text-warn font-medium">
         <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
         <span>429 ({ping.latencyMs}ms)</span>
       </span>
@@ -45,7 +45,7 @@ export function ModelPingStatusCell({ ping }: { ping?: PingResult }) {
   }
   return (
     <span
-      className="inline-flex items-center gap-1.5 text-xs font-mono text-rose-400 font-medium"
+      className="inline-flex items-center gap-1.5 text-xs font-mono text-danger font-medium"
       title={ping.error || "Ping failed"}
     >
       <XCircle className="h-3.5 w-3.5 shrink-0" />
@@ -71,23 +71,23 @@ export function ModelCatalogRow({ model, blocked, ping, copiedId, onCopy, onPing
   const isPinging = ping?.status === "pinging";
 
   return (
-    <tr className="hover:bg-[#131620] transition-colors duration-150 group border-b border-[#171922]">
+    <tr className="hover:bg-surface-2 transition-colors duration-150 group border-b border-line-strong">
       {/* Model info */}
       <td className="py-3 px-3 sm:px-4">
         <div className="flex flex-col gap-1 min-w-40 sm:min-w-50">
           <div className="flex items-center gap-2">
-            <span className="font-mono font-medium text-white text-xs sm:text-[13px] group-hover:text-[#60a5fa] transition">
+            <span className="font-mono font-medium text-ink text-xs sm:text-[13px] group-hover:text-accent-3 transition">
               {model.id}
             </span>
             <button
               type="button"
               onClick={() => onCopy(model.id)}
-              className="opacity-40 group-hover:opacity-100 p-1 rounded text-[#a1a1aa] hover:text-white hover:bg-[#23232b] active:scale-90 transition cursor-pointer shrink-0"
+              className="opacity-40 group-hover:opacity-100 p-1 rounded text-muted hover:text-ink hover:bg-surface-4 active:scale-90 transition cursor-pointer shrink-0"
               title={copiedId === model.id ? "Copied!" : "Copy model ID"}
               aria-label={`Copy model ID ${model.id}`}
             >
               {copiedId === model.id ? (
-                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                <Check className="h-3.5 w-3.5 text-ok" />
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
@@ -104,7 +104,7 @@ export function ModelCatalogRow({ model, blocked, ping, copiedId, onCopy, onPing
             {blocked && <BlockedBadge />}
           </div>
           {model.name && model.name !== model.id && (
-            <span className="text-[10px] sm:text-[11px] text-[#71717a] truncate">{model.name}</span>
+            <span className="text-[10px] sm:text-[11px] text-dim truncate">{model.name}</span>
           )}
         </div>
       </td>
@@ -113,29 +113,29 @@ export function ModelCatalogRow({ model, blocked, ping, copiedId, onCopy, onPing
       <td className="py-3 px-3 sm:px-4 whitespace-nowrap">
         <div className="flex flex-wrap items-center gap-1.5">
           {model.reasoning && (
-            <span className="p-1 rounded bg-blue-950/50 border border-blue-900/40 text-blue-300 shrink-0 inline-flex items-center" title="Reasoning / Think capability">
+            <span className="p-1 rounded bg-info-soft border border-info-line text-info shrink-0 inline-flex items-center" title="Reasoning / Think capability">
               <Brain className="h-3.5 w-3.5" />
             </span>
           )}
           {Array.isArray(model.input) && model.input.includes("image") && (
-            <span className="p-1 rounded bg-teal-950/50 border border-teal-900/40 text-teal-300 shrink-0 inline-flex items-center" title="Vision / Image capability">
+            <span className="p-1 rounded bg-ok-soft border border-ok-line text-ok shrink-0 inline-flex items-center" title="Vision / Image capability">
               <Eye className="h-3.5 w-3.5" />
             </span>
           )}
           {!model.reasoning && !(Array.isArray(model.input) && model.input.includes("image")) && (
-            <span className="text-[#52525c] text-[11px] font-mono">-</span>
+            <span className="text-dim text-[11px] font-mono">-</span>
           )}
         </div>
       </td>
 
       {/* Context */}
       <td className="py-3 px-3 sm:px-4 whitespace-nowrap">
-        <span className="font-mono text-xs text-[#d4d4d8]">{formatTokens(contextLimit)}</span>
+        <span className="font-mono text-xs text-ink-2">{formatTokens(contextLimit)}</span>
       </td>
 
       {/* Max output */}
       <td className="py-3 px-3 sm:px-4 whitespace-nowrap">
-        <span className="font-mono text-xs text-[#a1a1aa]">{formatTokens(outputLimit)}</span>
+        <span className="font-mono text-xs text-muted">{formatTokens(outputLimit)}</span>
       </td>
 
       {/* Latency status */}
@@ -149,10 +149,10 @@ export function ModelCatalogRow({ model, blocked, ping, copiedId, onCopy, onPing
           type="button"
           onClick={() => onPingModel(model)}
           disabled={isPinging || blocked}
-          className="inline-flex items-center justify-center min-w-14 px-2.5 py-1 rounded-md bg-[#1c1d24] hover:bg-[#2563eb]/20 hover:text-blue-300 hover:border-blue-700/40 active:bg-[#181920] border border-[#282a35] text-[11px] font-mono text-[#a1a1aa] transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center min-w-14 px-2.5 py-1 rounded-md bg-surface-4 hover:bg-accent-soft hover:text-info hover:border-info-line active:bg-surface-4 border border-line-strong text-[11px] font-mono text-muted transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           title={blocked ? BLOCKED_TITLE : `Ping live response from ${model.id}`}
         >
-          {isPinging ? <Loader2 className="h-3 w-3 animate-spin text-[#3b82f6]" /> : "Ping"}
+          {isPinging ? <Loader2 className="h-3 w-3 animate-spin text-accent-2" /> : "Ping"}
         </button>
       </td>
     </tr>
@@ -176,22 +176,22 @@ export function ModelCard({ model, blocked, ping, copiedId, onCopy, onPingModel 
   const isPinging = ping?.status === "pinging";
 
   return (
-    <div className="rounded-lg border border-[#1c1f2b] bg-[#10121a] p-2.5 sm:p-3 transition-colors hover:border-[#2b334a] flex flex-col gap-2 shadow-xs">
+    <div className="rounded-lg border border-line bg-surface p-2.5 sm:p-3 transition-colors hover:border-line-hover flex flex-col gap-2 shadow-xs">
       {/* Top row: Model ID, Copy, Provider & Capability Badges */}
       <div className="flex items-center justify-between gap-1.5">
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
-          <span className="font-mono font-semibold text-white text-xs sm:text-[13px] truncate" title={model.id}>
+          <span className="font-mono font-semibold text-ink text-xs sm:text-[13px] truncate" title={model.id}>
             {model.id}
           </span>
           <button
             type="button"
             onClick={() => onCopy(model.id)}
-            className="p-1 rounded text-[#71717a] hover:text-white hover:bg-[#23232b] active:scale-90 transition cursor-pointer shrink-0"
+            className="p-1 rounded text-dim hover:text-ink hover:bg-surface-4 active:scale-90 transition cursor-pointer shrink-0"
             title={copiedId === model.id ? "Copied!" : "Copy model ID"}
             aria-label={`Copy model ID ${model.id}`}
           >
             {copiedId === model.id ? (
-              <Check className="h-3.5 w-3.5 text-emerald-400" />
+              <Check className="h-3.5 w-3.5 text-ok" />
             ) : (
               <Copy className="h-3.5 w-3.5" />
             )}
@@ -210,12 +210,12 @@ export function ModelCard({ model, blocked, ping, copiedId, onCopy, onPingModel 
           )}
           {blocked && <BlockedBadge />}
           {model.reasoning && (
-            <span className="p-0.5 rounded bg-blue-950/50 border border-blue-900/40 text-blue-300 shrink-0 inline-flex items-center" title="Reasoning">
+            <span className="p-0.5 rounded bg-info-soft border border-info-line text-info shrink-0 inline-flex items-center" title="Reasoning">
               <Brain className="h-3 w-3" />
             </span>
           )}
           {Array.isArray(model.input) && model.input.includes("image") && (
-            <span className="p-0.5 rounded bg-teal-950/50 border border-teal-900/40 text-teal-300 shrink-0 inline-flex items-center" title="Vision">
+            <span className="p-0.5 rounded bg-ok-soft border border-ok-line text-ok shrink-0 inline-flex items-center" title="Vision">
               <Eye className="h-3 w-3" />
             </span>
           )}
@@ -224,17 +224,17 @@ export function ModelCard({ model, blocked, ping, copiedId, onCopy, onPingModel 
 
       {/* Optional Name */}
       {model.name && model.name !== model.id && (
-        <p className="text-[11px] text-[#71717a] truncate -mt-1" title={model.name}>
+        <p className="text-[11px] text-dim truncate -mt-1" title={model.name}>
           {model.name}
         </p>
       )}
 
       {/* Bottom row: Meta Specs (Ctx & Max) + Ping status & action */}
-      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#1f1f26]">
-        <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#9393a0] truncate">
-          <span><span className="text-[#60606b]">Ctx:</span> <strong className="font-medium text-[#d4d4d8]">{formatTokens(contextLimit)}</strong></span>
-          <span className="text-[#3f3f46]">•</span>
-          <span><span className="text-[#60606b]">Max:</span> <strong className="font-medium text-[#a1a1aa]">{formatTokens(outputLimit)}</strong></span>
+      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-line-strong">
+        <div className="flex items-center gap-1.5 font-mono text-[11px] text-dim truncate">
+          <span><span className="text-dim">Ctx:</span> <strong className="font-medium text-ink-2">{formatTokens(contextLimit)}</strong></span>
+          <span className="text-dim">•</span>
+          <span><span className="text-dim">Max:</span> <strong className="font-medium text-muted">{formatTokens(outputLimit)}</strong></span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -243,10 +243,10 @@ export function ModelCard({ model, blocked, ping, copiedId, onCopy, onPingModel 
             type="button"
             onClick={() => onPingModel(model)}
             disabled={isPinging || blocked}
-            className="min-h-7 inline-flex items-center justify-center min-w-12 px-2 py-0.5 rounded-md bg-[#1c1d24] hover:bg-[#2563eb]/20 hover:text-blue-300 hover:border-blue-700/40 border border-[#282a35] text-[11px] font-mono text-[#a1a1aa] transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+            className="min-h-7 inline-flex items-center justify-center min-w-12 px-2 py-0.5 rounded-md bg-surface-4 hover:bg-accent-soft hover:text-info hover:border-info-line border border-line-strong text-[11px] font-mono text-muted transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
             title={blocked ? BLOCKED_TITLE : `Ping live response from ${model.id}`}
           >
-            {isPinging ? <Loader2 className="h-3 w-3 animate-spin text-[#3b82f6]" /> : "Ping"}
+            {isPinging ? <Loader2 className="h-3 w-3 animate-spin text-accent-2" /> : "Ping"}
           </button>
         </div>
       </div>

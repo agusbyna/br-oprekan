@@ -22,9 +22,9 @@ export function PingSummaryBar({
   if (pingStats.total === 0) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-4 py-2 sm:py-2.5 bg-[#10121a] border border-[#1c1f2b] rounded-lg text-xs shadow-xs animate-in fade-in">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-4 py-2 sm:py-2.5 bg-surface border border-line rounded-lg text-xs shadow-xs animate-in fade-in">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-semibold text-[#8b8b96] uppercase tracking-wider text-[10px] sm:text-[11px] mr-1">
+        <span className="font-semibold text-dim uppercase tracking-wider text-[10px] sm:text-[11px] mr-1">
           Ping Filter:
         </span>
 
@@ -33,8 +33,8 @@ export function PingSummaryBar({
           onClick={() => onSelectHealthChip("all")}
           className={`${CHIP_BASE} ${
             activeHealthChip === "all"
-              ? "bg-[#2563eb] text-[#f8fafc] border-[#2563eb]"
-              : "bg-[#131620] text-[#a1a1aa] border-[#1c1f2b] hover:text-white"
+              ? "bg-accent text-on-accent border-accent"
+              : "bg-surface-2 text-muted border-line hover:text-ink"
           }`}
         >
           All ({pingStats.total})
@@ -45,8 +45,8 @@ export function PingSummaryBar({
           onClick={() => onSelectHealthChip(activeHealthChip === "ok" ? "all" : "ok")}
           className={`${CHIP_BASE} ${
             activeHealthChip === "ok"
-              ? "bg-emerald-950/60 text-emerald-300 border-emerald-500"
-              : "bg-[#0c0e14] border-[#1c1f2b] text-emerald-400 hover:border-emerald-700/60"
+              ? "bg-ok-soft text-ok border-emerald-500"
+              : "bg-inset border-line text-ok hover:border-ok-line"
           }`}
           title="Click to filter verified operational models"
         >
@@ -60,8 +60,8 @@ export function PingSummaryBar({
             onClick={() => onSelectHealthChip(activeHealthChip === "429" ? "all" : "429")}
             className={`${CHIP_BASE} ${
               activeHealthChip === "429"
-                ? "bg-amber-950/60 text-amber-300 border-amber-500"
-                : "bg-[#0c0e14] border-[#1c1f2b] text-amber-400 hover:border-amber-700/60"
+                ? "bg-warn-soft text-warn border-amber-500"
+                : "bg-inset border-line text-warn hover:border-warn-line"
             }`}
             title="Click to filter rate-limited models (429)"
           >
@@ -76,8 +76,8 @@ export function PingSummaryBar({
             onClick={() => onSelectHealthChip(activeHealthChip === "error" ? "all" : "error")}
             className={`${CHIP_BASE} ${
               activeHealthChip === "error"
-                ? "bg-rose-950/60 text-rose-300 border-rose-500"
-                : "bg-[#0c0e14] border-[#1c1f2b] text-rose-400 hover:border-rose-700/60"
+                ? "bg-danger-soft text-danger border-rose-500"
+                : "bg-inset border-line text-danger hover:border-danger-line"
             }`}
             title="Click to filter offline or failing models"
           >
@@ -87,7 +87,7 @@ export function PingSummaryBar({
         )}
 
         {pingStats.probing > 0 && (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[#60a5fa] font-mono text-[11px]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-accent-3 font-mono text-[11px]">
             <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
             <span>
               {pingProgress && pingProgress.total > 0
@@ -106,7 +106,7 @@ export function PingSummaryBar({
               onSelectHealthChip("all");
               onClearPings();
             }}
-            className="inline-flex items-center gap-1 text-[11px] text-[#71717a] hover:text-white cursor-pointer transition"
+            className="inline-flex items-center gap-1 text-[11px] text-dim hover:text-ink cursor-pointer transition"
             title="Reset ping results"
           >
             <RotateCcw className="h-3 w-3 shrink-0" />

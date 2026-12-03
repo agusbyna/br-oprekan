@@ -65,46 +65,18 @@ export function App() {
   useEffect(() => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (theme === "light") {
-      root.classList.remove("dark");
-      root.classList.add("light");
-      metaTheme?.setAttribute("content", "#ffffff");
-    } else {
-      root.classList.remove("light");
-      root.classList.add("dark");
-      metaTheme?.setAttribute("content", "#090a0f");
-    }
+    root.style.colorScheme = theme;
+    root.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "light" ? "#ffffff" : "#090a0f");
     try {
       localStorage.setItem("bansos_theme", theme);
     } catch {}
   }, [theme]);
 
   const toggleTheme = () => {
-    // Disable all transitions during theme swap to eliminate visual tearing and staggered color flashes
-    const next = theme === "dark" ? "light" : "dark";
-    if (typeof document !== "undefined") {
-      const root = document.documentElement;
-      root.classList.add("theme-switching");
-      if (next === "light") {
-        root.classList.remove("dark");
-        root.classList.add("light");
-      } else {
-        root.classList.remove("light");
-        root.classList.add("dark");
-      }
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      metaTheme?.setAttribute("content", next === "light" ? "#ffffff" : "#090a0f");
-      try {
-        localStorage.setItem("bansos_theme", next);
-      } catch {}
-      setTheme(next);
-      setTimeout(() => {
-        root.classList.remove("theme-switching");
-      }, 50);
-      return;
-    }
-    setTheme(next);
+    setTheme(theme === "dark" ? "light" : "dark");
   };
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
     if (typeof window === "undefined") return true;
@@ -186,7 +158,7 @@ export function App() {
   );
 
   return (
-    <div className="min-h-screen md:h-screen flex flex-col bg-[#08090d] text-[#f8fafc] md:overflow-hidden">
+    <div className="min-h-screen md:h-screen flex flex-col bg-page-deep text-ink md:overflow-hidden">
       {/* Top Navbar */}
       <AppHeader
         status={status}

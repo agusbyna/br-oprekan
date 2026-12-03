@@ -40,7 +40,7 @@ export function AppSidebar({ activeTab, onSelectTab, isOpen }: AppSidebarProps) 
       aria-label="Desktop Navigation"
       className={`
         hidden md:flex flex-col justify-between sticky top-14 left-0 z-30
-        shrink-0 bg-[#0e1017] border-r border-[#1c1f2b]
+        shrink-0 bg-header border-r border-line
         h-[calc(100vh-3.5rem)]
         transition-[width] duration-200 ease-in-out
         ${isOpen ? "w-56" : "w-16"}
@@ -65,13 +65,13 @@ export function AppSidebar({ activeTab, onSelectTab, isOpen }: AppSidebarProps) 
                   transition-colors cursor-pointer text-left
                   ${
                     isActive
-                      ? "bg-[#161822] text-white border border-[#222736] shadow-xs"
-                      : "text-[#94a3b8] hover:text-white hover:bg-[#13151e] border border-transparent"
+                      ? "bg-selected text-selected-ink border border-selected-line shadow-xs"
+                      : "text-dim hover:text-ink hover:bg-surface-3 border border-transparent"
                   }
                 `}
               >
                 <div className="w-8 h-8 flex items-center justify-center shrink-0">
-                  <Icon className={`h-4 w-4 shrink-0 transition-colors ${isActive ? "text-[#3b82f6]" : "text-[#71717a]"}`} />
+                  <Icon className={`h-4 w-4 shrink-0 transition-colors ${isActive ? "text-accent-2" : "text-dim"}`} />
                 </div>
                 <span
                   className={`truncate whitespace-nowrap overflow-hidden transition-all duration-200 ease-in-out ${
@@ -87,14 +87,14 @@ export function AppSidebar({ activeTab, onSelectTab, isOpen }: AppSidebarProps) 
       </div>
 
       {/* Sidebar Footer */}
-      <div className="p-2 border-t border-[#1c1f2b] bg-[#0b0c12] text-xs text-[#71717a]">
+      <div className="p-2 border-t border-line bg-surface text-xs text-dim">
         <a
           href="https://github.com/ihsan-ramadhan/bansos-router"
           target="_blank"
           rel="noreferrer"
           aria-label="GitHub Repository"
           title={!isOpen ? "GitHub Repository" : undefined}
-          className="w-full flex items-center h-10 px-2 rounded-lg text-[#94a3b8] hover:text-white hover:bg-[#14161f] transition-colors cursor-pointer"
+          className="w-full flex items-center h-10 px-2 rounded-lg text-dim hover:text-ink hover:bg-surface-3 transition-colors cursor-pointer"
         >
           <div className="w-8 h-8 flex items-center justify-center shrink-0">
             <ExternalLink className="h-3.5 w-3.5 shrink-0" />

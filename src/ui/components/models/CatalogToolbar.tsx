@@ -42,22 +42,22 @@ export function CatalogToolbar({
   onRefreshCatalog,
 }: CatalogToolbarProps) {
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 bg-[#10121a] border border-[#1c1f2b] rounded-lg p-2.5 sm:p-3 shadow-xs">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 bg-surface border border-line rounded-lg p-2.5 sm:p-3 shadow-xs">
       {/* Search */}
       <div className="relative flex-1 min-w-0">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#71717a] shrink-0" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-dim shrink-0" />
         <input
           type="text"
           value={searchQuery}
           onInput={(e) => onSearchChange((e.target as HTMLInputElement).value)}
           placeholder="Search by model name or provider..."
-          className="w-full pl-9 pr-8 py-2 bg-[#0c0e14] border border-[#1c1f2b] rounded-md text-xs text-white placeholder-[#64748b] focus:outline-none focus:border-[#2563eb] transition"
+          className="w-full pl-9 pr-8 py-2 bg-inset border border-line rounded-md text-xs text-ink placeholder-hint focus:outline-none focus:border-accent transition"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => onSearchChange("")}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#71717a] hover:text-rose-400 hover:bg-rose-950/40 cursor-pointer transition flex items-center justify-center"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-dim hover:text-danger hover:bg-danger-soft-hover cursor-pointer transition flex items-center justify-center"
             title="Clear search"
             aria-label="Clear search"
           >
@@ -83,10 +83,10 @@ export function CatalogToolbar({
           <button
             type="button"
             onClick={onCancelPing}
-            className="min-h-9.5 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 active:bg-rose-950 border border-rose-700/60 text-xs font-medium text-rose-200 hover:text-white transition cursor-pointer shadow-xs animate-pulse shrink-0"
+            className="min-h-9.5 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-danger-soft hover:bg-danger-soft-hover active:bg-danger-soft-hover border border-danger-line text-xs font-medium text-danger hover:text-ink transition cursor-pointer shadow-xs animate-pulse shrink-0"
             title="Click to cancel active ping sequence"
           >
-            <X className="h-3.5 w-3.5 text-rose-400 shrink-0" />
+            <X className="h-3.5 w-3.5 text-danger shrink-0" />
             <span className="whitespace-nowrap">
               {pingProgress && pingProgress.total > 0
                 ? `Cancel (${pingProgress.current}/${pingProgress.total})`
@@ -98,7 +98,7 @@ export function CatalogToolbar({
             type="button"
             onClick={onPingAll}
             disabled={filteredCount === 0}
-            className="min-h-9.5 flex items-center justify-center px-3 py-1.5 rounded-md bg-[#131620] hover:bg-[#1a1e2b] border border-[#1c1f2b] text-xs font-medium text-[#d4d4d8] hover:text-white transition disabled:opacity-50 cursor-pointer shrink-0"
+            className="min-h-9.5 flex items-center justify-center px-3 py-1.5 rounded-md bg-surface-2 hover:bg-surface-3 border border-line text-xs font-medium text-ink-2 hover:text-ink transition disabled:opacity-50 cursor-pointer shrink-0"
             title="Ping live latency and status for visible models"
           >
             <span className="whitespace-nowrap">Ping All</span>
@@ -110,7 +110,7 @@ export function CatalogToolbar({
           type="button"
           onClick={onRefreshCatalog}
           disabled={refreshing}
-          className="min-h-9.5 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#2563eb] hover:bg-[#1d4ed8] active:bg-[#1e40af] text-xs font-medium text-white transition shadow-xs disabled:opacity-50 cursor-pointer shrink-0"
+          className="min-h-9.5 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-accent hover:bg-accent-strong-hover active:bg-accent-strong-active text-xs font-medium text-on-accent transition shadow-xs disabled:opacity-50 cursor-pointer shrink-0"
           title="Refresh models from upstream providers"
         >
           <RotateCcw className={`h-3.5 w-3.5 shrink-0 ${refreshing ? "animate-spin" : ""}`} />
@@ -139,7 +139,7 @@ function ProviderDropdown({
       <select
         value={selectedProvider}
         onChange={(e) => onSelectProvider((e.target as HTMLSelectElement).value)}
-        className="w-full sm:w-auto min-h-9.5 appearance-none bg-[#0c0e14] hover:bg-[#131620] border border-[#1c1f2b] hover:border-[#2e3447] rounded-md pl-8 pr-7 py-1.5 text-xs font-medium text-[#d4d4d8] transition cursor-pointer"
+        className="w-full sm:w-auto min-h-9.5 appearance-none bg-inset hover:bg-surface-2 border border-line hover:border-line-hover rounded-md pl-8 pr-7 py-1.5 text-xs font-medium text-ink-2 transition cursor-pointer"
         aria-label="Filter by provider"
       >
         <option value="all">All Providers ({totalModelsCount})</option>
@@ -154,8 +154,8 @@ function ProviderDropdown({
           );
         })}
       </select>
-      <Filter className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#71717a] pointer-events-none" />
-      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#71717a] pointer-events-none" />
+      <Filter className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-dim pointer-events-none" />
+      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-dim pointer-events-none" />
     </div>
   );
 }
@@ -181,7 +181,7 @@ export function CapabilityFilterChips({
 
   return (
     <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-xs">
-      <span className="text-xs font-medium text-[#8b8b96] shrink-0 mr-1">
+      <span className="text-xs font-medium text-dim shrink-0 mr-1">
         Capability:
       </span>
       {chips.map((chip) => {
@@ -196,8 +196,8 @@ export function CapabilityFilterChips({
               shrink-0 px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer
               ${
                 isActive
-                  ? "bg-[#2563eb] text-white shadow-xs"
-                  : "bg-[#18181f] text-[#a1a1aa] hover:text-white hover:bg-[#202028] border border-[#272732]"
+                  ? "bg-accent text-on-accent shadow-xs"
+                  : "bg-surface-4 text-muted hover:text-ink hover:bg-surface-4 border border-line-strong"
               }
             `}
           >

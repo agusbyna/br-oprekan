@@ -40,13 +40,13 @@ export function RelayTableSection({
   const hasRelays = Boolean(relayState?.relays?.length);
 
   return (
-    <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-4 sm:p-5 shadow-xs space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1c1f2b] pb-3">
+    <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3">
         <div>
-          <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+          <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
             Configured Relay Proxies
           </h3>
-          <p className="text-[11px] text-[#71717a]">
+          <p className="text-[11px] text-dim">
             Manage proxy endpoints and fallback priorities.
           </p>
         </div>
@@ -56,8 +56,8 @@ export function RelayTableSection({
           onClick={() => setShowAddForm((v) => !v)}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer self-start sm:self-auto shadow-xs ${
             showAddForm
-              ? "bg-[#202028] hover:bg-[#282834] text-[#d4d4d8] hover:text-white border border-[#2c2c36]"
-              : "bg-[#2b64e0] hover:bg-[#2557c7] text-white"
+              ? "bg-surface-4 hover:bg-surface-5 text-ink-2 hover:text-ink border border-line-strong"
+              : "bg-accent-strong hover:bg-accent-strong-hover text-on-accent"
           }`}
         >
           {showAddForm ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
@@ -69,16 +69,16 @@ export function RelayTableSection({
       {showAddForm && (
         <form
           onSubmit={handleSubmit}
-          className="p-3 sm:p-4 rounded-xl bg-[#0c0e14] border border-[#2563eb]/40 space-y-3 animate-in fade-in duration-200"
+          className="p-3 sm:p-4 rounded-xl bg-inset border border-accent-line space-y-3 animate-in fade-in duration-200"
         >
-          <div className="flex items-center gap-2 text-xs font-bold text-white">
-            <Zap className="h-3.5 w-3.5 text-[#3b82f6] shrink-0" />
+          <div className="flex items-center gap-2 text-xs font-bold text-ink">
+            <Zap className="h-3.5 w-3.5 text-accent-2 shrink-0" />
             <span>Connect New Relay Proxy</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
             <div className="sm:col-span-2 space-y-1">
-              <span className="block text-[10px] uppercase font-mono tracking-wider text-[#8b8b96]">
+              <span className="block text-[10px] uppercase font-mono tracking-wider text-dim">
                 Relay Proxy URL *
               </span>
               <input
@@ -88,11 +88,11 @@ export function RelayTableSection({
                 onInput={(e) => setNewUrl((e.target as HTMLInputElement).value)}
                 required
                 autoFocus
-                className="w-full px-3 py-2 text-xs rounded-lg bg-[#08090d] border border-[#1c1f2b] text-white placeholder-[#52525b] focus:outline-none focus:border-[#2563eb] font-mono"
+                className="w-full px-3 py-2 text-xs rounded-lg bg-page-deep border border-line text-ink placeholder-hint focus:outline-none focus:border-accent font-mono"
               />
             </div>
             <div className="space-y-1">
-              <span className="block text-[10px] uppercase font-mono tracking-wider text-[#8b8b96]">
+              <span className="block text-[10px] uppercase font-mono tracking-wider text-dim">
                 Label / Region (Optional)
               </span>
               <input
@@ -100,7 +100,7 @@ export function RelayTableSection({
                 placeholder="e.g. Cloudflare SG / Personal Worker"
                 value={newLabel}
                 onInput={(e) => setNewLabel((e.target as HTMLInputElement).value)}
-                className="w-full px-3 py-2 text-xs rounded-lg bg-[#08090d] border border-[#1c1f2b] text-white placeholder-[#52525b] focus:outline-none focus:border-[#2563eb]"
+                className="w-full px-3 py-2 text-xs rounded-lg bg-page-deep border border-line text-ink placeholder-hint focus:outline-none focus:border-accent"
               />
             </div>
           </div>
@@ -109,14 +109,14 @@ export function RelayTableSection({
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              className="px-3 py-1.5 rounded-lg bg-[#18181c] hover:bg-[#202026] text-xs font-medium text-[#9393a0] hover:text-white transition cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-surface-4 hover:bg-surface-4 text-xs font-medium text-dim hover:text-ink transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={updating || !newUrl.trim()}
-              className="px-4 py-1.5 rounded-lg bg-[#2b64e0] hover:bg-[#2557c7] text-xs font-semibold text-white transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
+              className="px-4 py-1.5 rounded-lg bg-accent-strong hover:bg-accent-strong-hover text-xs font-semibold text-on-accent transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
             >
               Save & Connect
             </button>
@@ -148,7 +148,7 @@ export function RelayTableSection({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#1c1f2b] text-[#94a3b8] text-[10px] sm:text-[11px] uppercase font-mono tracking-wider">
+                <tr className="border-b border-line text-dim text-[10px] sm:text-[11px] uppercase font-mono tracking-wider">
                   <th className="py-2.5 px-3">Status</th>
                   <th className="py-2.5 px-3">Relay Endpoint</th>
                   <th className="py-2.5 px-3">Health / Latency</th>
@@ -156,7 +156,7 @@ export function RelayTableSection({
                   <th className="py-2.5 px-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1f1f26]">
+              <tbody className="divide-y divide-line-strong">
                 {relayState.relays.map((relay, idx) => (
                   <RelayRowItem
                     key={`${relay.url}-${idx}`}
@@ -176,14 +176,14 @@ export function RelayTableSection({
         </div>
       ) : (
         /* Empty state */
-        <div className="p-6 sm:p-8 rounded-xl bg-[#0c0e14] border border-dashed border-[#1c1f2b] text-center space-y-3">
-          <div className="mx-auto h-10 w-10 rounded-xl bg-[#131620] border border-[#1c1f2b] flex items-center justify-center text-blue-400">
+        <div className="p-6 sm:p-8 rounded-xl bg-inset border border-dashed border-line text-center space-y-3">
+          <div className="mx-auto h-10 w-10 rounded-xl bg-surface-2 border border-line flex items-center justify-center text-info">
             <Globe className="h-5 w-5" />
           </div>
           <div className="space-y-1">
-            <div className="text-xs font-semibold text-white">No relay nodes configured</div>
-            <p className="text-[11px] text-[#71717a] max-w-md mx-auto">
-              Currently running in <span className="text-white font-medium">Direct IP connection</span>. Add a Cloudflare Worker or Vercel Edge node to proxy upstream requests.
+            <div className="text-xs font-semibold text-ink">No relay nodes configured</div>
+            <p className="text-[11px] text-dim max-w-md mx-auto">
+              Currently running in <span className="text-ink font-medium">Direct IP connection</span>. Add a Cloudflare Worker or Vercel Edge node to proxy upstream requests.
             </p>
           </div>
 
@@ -192,7 +192,7 @@ export function RelayTableSection({
               <button
                 type="button"
                 onClick={() => setShowAddForm(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-xs font-semibold text-white transition cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-strong-hover text-xs font-semibold text-on-accent transition cursor-pointer shadow-xs"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Relay Node</span>
@@ -221,25 +221,25 @@ export function RelayFooterInfo() {
   return (
     <>
       {/* Allowed target origins */}
-      <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-4 sm:p-5 shadow-xs space-y-3">
-        <div className="flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider">
-          <Lock className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+      <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-xs space-y-3">
+        <div className="flex items-center gap-2 text-xs font-bold text-ink uppercase tracking-wider">
+          <Lock className="h-3.5 w-3.5 text-ok shrink-0" />
           <span>Security & Allowed Upstreams</span>
         </div>
-        <p className="text-xs text-[#9393a0] leading-relaxed">
-          To ensure relay workers cannot be used as open proxies, forwarded requests via <code className="text-white font-mono bg-[#0c0e14] px-1.5 py-0.5 rounded border border-[#1c1f2b]">x-relay-target</code> are strictly restricted to verified keyless AI providers:
+        <p className="text-xs text-dim leading-relaxed">
+          To ensure relay workers cannot be used as open proxies, forwarded requests via <code className="text-ink font-mono bg-inset px-1.5 py-0.5 rounded border border-line">x-relay-target</code> are strictly restricted to verified keyless AI providers:
         </p>
 
         <div className="flex flex-wrap gap-2 pt-1">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0c0e14] border border-[#1c1f2b] text-xs font-mono text-[#d4d4d8]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-inset border border-line text-xs font-mono text-ink-2">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
             <span>https://opencode.ai</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0c0e14] border border-[#1c1f2b] text-xs font-mono text-[#d4d4d8]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-inset border border-line text-xs font-mono text-ink-2">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
             <span>https://api.kilo.ai</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0c0e14] border border-[#1c1f2b] text-xs font-mono text-[#d4d4d8]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-inset border border-line text-xs font-mono text-ink-2">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
             <span>https://api.llm7.io</span>
           </span>
@@ -247,78 +247,78 @@ export function RelayFooterInfo() {
       </div>
 
       {/* CLI quick commands */}
-      <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-4 sm:p-5 shadow-xs space-y-3">
-        <div className="flex items-center justify-between border-b border-[#1c1f2b] pb-3">
-          <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+      <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-xs space-y-3">
+        <div className="flex items-center justify-between border-b border-line pb-3">
+          <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
             CLI Quick Commands
           </h3>
-          <span className="text-[10px] sm:text-[11px] font-mono text-[#71717a]">
+          <span className="text-[10px] sm:text-[11px] font-mono text-dim">
             Terminal Equivalence
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 text-xs">
-          <div className="p-3 rounded-lg bg-[#0c0e14] border border-[#1c1f2b] flex items-center justify-between gap-2">
+          <div className="p-3 rounded-lg bg-inset border border-line flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-[10px] text-[#71717a] font-mono uppercase">Toggle Relay</div>
-              <code className="text-white font-mono truncate block">bansos relay on | off</code>
+              <div className="text-[10px] text-dim font-mono uppercase">Toggle Relay</div>
+              <code className="text-ink font-mono truncate block">bansos relay on | off</code>
             </div>
             <button
               type="button"
               onClick={() => handleCopy("bansos relay on", "cli-toggle")}
-              className="p-1.5 rounded-md hover:bg-[#202026] text-[#71717a] hover:text-white transition cursor-pointer shrink-0"
+              className="p-1.5 rounded-md hover:bg-surface-4 text-dim hover:text-ink transition cursor-pointer shrink-0"
               title="Copy command"
               aria-label="Copy toggle relay command"
             >
-              {copiedCli === "cli-toggle" ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedCli === "cli-toggle" ? <Check className="h-3.5 w-3.5 text-ok" /> : <Copy className="h-3.5 w-3.5" />}
             </button>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#0c0e14] border border-[#1c1f2b] flex items-center justify-between gap-2">
+          <div className="p-3 rounded-lg bg-inset border border-line flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-[10px] text-[#71717a] font-mono uppercase">Switch Active</div>
-              <code className="text-white font-mono truncate block">bansos relay use &lt;URL&gt;</code>
+              <div className="text-[10px] text-dim font-mono uppercase">Switch Active</div>
+              <code className="text-ink font-mono truncate block">bansos relay use &lt;URL&gt;</code>
             </div>
             <button
               type="button"
               onClick={() => handleCopy("bansos relay use <URL>", "cli-use")}
-              className="p-1.5 rounded-md hover:bg-[#202026] text-[#71717a] hover:text-white transition cursor-pointer shrink-0"
+              className="p-1.5 rounded-md hover:bg-surface-4 text-dim hover:text-ink transition cursor-pointer shrink-0"
               title="Copy command"
               aria-label="Copy switch active relay command"
             >
-              {copiedCli === "cli-use" ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedCli === "cli-use" ? <Check className="h-3.5 w-3.5 text-ok" /> : <Copy className="h-3.5 w-3.5" />}
             </button>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#0c0e14] border border-[#1c1f2b] flex items-center justify-between gap-2">
+          <div className="p-3 rounded-lg bg-inset border border-line flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-[10px] text-[#71717a] font-mono uppercase">Save New Relay</div>
-              <code className="text-white font-mono truncate block">bansos relay url &lt;URL&gt;</code>
+              <div className="text-[10px] text-dim font-mono uppercase">Save New Relay</div>
+              <code className="text-ink font-mono truncate block">bansos relay url &lt;URL&gt;</code>
             </div>
             <button
               type="button"
               onClick={() => handleCopy("bansos relay url <URL>", "cli-url")}
-              className="p-1.5 rounded-md hover:bg-[#202026] text-[#71717a] hover:text-white transition cursor-pointer shrink-0"
+              className="p-1.5 rounded-md hover:bg-surface-4 text-dim hover:text-ink transition cursor-pointer shrink-0"
               title="Copy command"
               aria-label="Copy save new relay command"
             >
-              {copiedCli === "cli-url" ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedCli === "cli-url" ? <Check className="h-3.5 w-3.5 text-ok" /> : <Copy className="h-3.5 w-3.5" />}
             </button>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#0c0e14] border border-[#1c1f2b] flex items-center justify-between gap-2">
+          <div className="p-3 rounded-lg bg-inset border border-line flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-[10px] text-[#71717a] font-mono uppercase">List Relays</div>
-              <code className="text-white font-mono truncate block">bansos relay list</code>
+              <div className="text-[10px] text-dim font-mono uppercase">List Relays</div>
+              <code className="text-ink font-mono truncate block">bansos relay list</code>
             </div>
             <button
               type="button"
               onClick={() => handleCopy("bansos relay list", "cli-list")}
-              className="p-1.5 rounded-md hover:bg-[#202026] text-[#71717a] hover:text-white transition cursor-pointer shrink-0"
+              className="p-1.5 rounded-md hover:bg-surface-4 text-dim hover:text-ink transition cursor-pointer shrink-0"
               title="Copy command"
               aria-label="Copy list relays command"
             >
-              {copiedCli === "cli-list" ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedCli === "cli-list" ? <Check className="h-3.5 w-3.5 text-ok" /> : <Copy className="h-3.5 w-3.5" />}
             </button>
           </div>
         </div>

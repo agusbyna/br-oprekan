@@ -108,7 +108,7 @@ export function WarpCard({ onStateChange }: WarpCardProps) {
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-5 text-xs text-[#71717a]">
+      <div className="rounded-xl border border-line bg-surface p-5 text-xs text-dim">
         Loading WARP egress…
       </div>
     );
@@ -118,22 +118,22 @@ export function WarpCard({ onStateChange }: WarpCardProps) {
   const statusLabel = isLocked ? "Locked" : isActive ? "Active" : isEnabled ? "Enabled" : "Disabled";
 
   return (
-    <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-4 sm:p-5 shadow-xs space-y-4">
+    <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-xs space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Zap className="h-4 w-4 text-amber-400" />
-            <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">WARP /64 Hop</h2>
-            {isLocked && <Lock className="h-3.5 w-3.5 text-[#71717a]" aria-label="Locked by strict security mode" />}
+            <Zap className="h-4 w-4 text-warn" />
+            <h2 className="text-base sm:text-lg font-bold text-ink tracking-tight">WARP /64 Hop</h2>
+            {isLocked && <Lock className="h-3.5 w-3.5 text-dim" aria-label="Locked by strict security mode" />}
           </div>
-          <p className="text-xs text-[#9393a0]">
+          <p className="text-xs text-dim">
             Route the OpenCode lane through a userspace WireGuard tunnel and rotate the outbound IPv6 /64 when the
             free quota wall is near or hit. JA4 TLS fingerprint preserved.
           </p>
         </div>
         <div className="text-right">
-          <div className="text-[10px] text-[#71717a] uppercase font-mono tracking-wider">Egress</div>
-          <div className={`text-xs font-semibold ${isActive ? "text-emerald-400" : "text-[#8b8b96]"}`}>
+          <div className="text-[10px] text-dim uppercase font-mono tracking-wider">Egress</div>
+          <div className={`text-xs font-semibold ${isActive ? "text-ok" : "text-dim"}`}>
             {statusLabel}
           </div>
         </div>
@@ -148,9 +148,9 @@ export function WarpCard({ onStateChange }: WarpCardProps) {
           ["Max hops/turn", String(maxHops), true],
           ["Custom proxy", warpState.customProxy ? "Yes" : "No", warpState.customProxy],
         ].map(([label, value, good]) => (
-          <div key={String(label)} className="rounded-lg bg-[#0c0e14] border border-[#1c1f2b] px-3 py-2">
-            <div className="text-[10px] uppercase tracking-wider text-[#71717a] font-mono">{label}</div>
-            <div className={good ? "text-emerald-400 font-semibold" : "text-[#a1a1aa] font-semibold"}>{value}</div>
+          <div key={String(label)} className="rounded-lg bg-inset border border-line px-3 py-2">
+            <div className="text-[10px] uppercase tracking-wider text-dim font-mono">{label}</div>
+            <div className={good ? "text-ok font-semibold" : "text-muted font-semibold"}>{value}</div>
           </div>
         ))}
       </div>
@@ -162,8 +162,8 @@ export function WarpCard({ onStateChange }: WarpCardProps) {
           disabled={updating || isLocked}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border transition cursor-pointer disabled:opacity-50 ${
             isEnabled
-              ? "bg-[#202026] border-[#2e2e38] text-[#d4d4d8] hover:text-white"
-              : "bg-emerald-600/20 border-emerald-700/50 text-emerald-300 hover:bg-emerald-600/30"
+              ? "bg-surface-4 border-line-strong text-ink-2 hover:text-ink"
+              : "bg-ok-soft border-ok-line text-ok hover:bg-ok-soft-hover"
           }`}
         >
           <Power className="h-3.5 w-3.5" /> {isEnabled ? "Disable WARP" : "Enable WARP"}
@@ -175,7 +175,7 @@ export function WarpCard({ onStateChange }: WarpCardProps) {
               type="button"
               onClick={handleHop}
               disabled={updating || !isEnabled || !isRunning}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#202026] hover:bg-[#282832] border border-[#2e2e38] text-xs font-medium text-[#d4d4d8] hover:text-white transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface-4 hover:bg-surface-5 border border-line-strong text-xs font-medium text-ink-2 hover:text-ink transition cursor-pointer disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Hop /64
             </button>
@@ -183,7 +183,7 @@ export function WarpCard({ onStateChange }: WarpCardProps) {
               type="button"
               onClick={() => mutate({ action: "stop" }, "WARP tunnel stopped")}
               disabled={updating || !isRunning}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#202026] hover:bg-[#282832] border border-[#2e2e38] text-xs font-medium text-[#d4d4d8] hover:text-white transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface-4 hover:bg-surface-5 border border-line-strong text-xs font-medium text-ink-2 hover:text-ink transition cursor-pointer disabled:opacity-50"
             >
               <Square className="h-3.5 w-3.5" /> Stop
             </button>
@@ -195,7 +195,7 @@ export function WarpCard({ onStateChange }: WarpCardProps) {
             type="button"
             onClick={handleSetup}
             disabled={updating}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#202026] hover:bg-[#282832] border border-[#2e2e38] text-xs font-medium text-[#d4d4d8] hover:text-white transition cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface-4 hover:bg-surface-5 border border-line-strong text-xs font-medium text-ink-2 hover:text-ink transition cursor-pointer disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" /> Install binaries
           </button>
@@ -205,7 +205,7 @@ export function WarpCard({ onStateChange }: WarpCardProps) {
           type="button"
           onClick={() => mutate({ proactive: !isProactive }, `Proactive rotation ${isProactive ? "disabled" : "enabled"}`)}
           disabled={updating || isLocked || !isEnabled}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#202026] hover:bg-[#282832] border border-[#2e2e38] text-xs font-medium text-[#d4d4d8] hover:text-white transition cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface-4 hover:bg-surface-5 border border-line-strong text-xs font-medium text-ink-2 hover:text-ink transition cursor-pointer disabled:opacity-50"
         >
           <Clock3 className="h-3.5 w-3.5" /> Proactive: {isProactive ? "on" : "off"}
         </button>
@@ -213,34 +213,34 @@ export function WarpCard({ onStateChange }: WarpCardProps) {
           type="button"
           onClick={() => mutate({ autoHop: !isAutoHop }, `Auto-hop ${isAutoHop ? "disabled" : "enabled"}`)}
           disabled={updating || isLocked || !isEnabled}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#202026] hover:bg-[#282832] border border-[#2e2e38] text-xs font-medium text-[#d4d4d8] hover:text-white transition cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface-4 hover:bg-surface-5 border border-line-strong text-xs font-medium text-ink-2 hover:text-ink transition cursor-pointer disabled:opacity-50"
         >
           <Repeat className="h-3.5 w-3.5" /> Auto-hop: {isAutoHop ? "on" : "off"}
         </button>
       </div>
 
-      <div className="text-[11px] text-[#71717a] font-mono space-y-0.5">
+      <div className="text-[11px] text-dim font-mono space-y-0.5">
         <div>policy: {warpState.proactiveDetail}</div>
         {warpState.lastIp && <div>last egress: {warpState.lastIp}</div>}
-        {warpState.lastError && <div className="text-rose-400">last error: {warpState.lastError}</div>}
-        {isLocked && <div className="text-emerald-400">strict security mode disables and locks WARP egress</div>}
+        {warpState.lastError && <div className="text-danger">last error: {warpState.lastError}</div>}
+        {isLocked && <div className="text-ok">strict security mode disables and locks WARP egress</div>}
       </div>
 
       {notification && (
         <div
           className={`p-3 rounded-lg border flex items-center justify-between text-xs ${
             notification.type === "error"
-              ? "bg-rose-950/40 border-rose-900/50 text-rose-300"
+              ? "bg-danger-soft border-danger-line text-danger"
               : notification.type === "success"
-                ? "bg-emerald-950/40 border-emerald-900/50 text-emerald-300"
-                : "bg-blue-950/40 border-blue-900/50 text-blue-300"
+                ? "bg-ok-soft border-ok-line text-ok"
+                : "bg-info-soft border-info-line text-info"
           }`}
         >
           <span className="truncate">{notification.message}</span>
           <button
             type="button"
             onClick={() => setNotification(null)}
-            className="ml-3 p-1 rounded-md hover:bg-white/10 transition"
+            className="ml-3 p-1 rounded-md hover:bg-ink/10 transition"
             aria-label="Dismiss"
           >
             <X className="h-3.5 w-3.5" />

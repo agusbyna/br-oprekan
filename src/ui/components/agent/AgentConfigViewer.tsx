@@ -24,10 +24,10 @@ export function AgentConfigViewer({
   selectedAdapterId,
 }: AgentConfigViewerProps) {
   return (
-    <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] overflow-hidden shadow-xs">
-      <div className="bg-[#0c0e14] border-b border-[#1c1f2b] px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+    <div className="rounded-xl border border-line bg-surface overflow-hidden shadow-xs">
+      <div className="bg-inset border-b border-line px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-white tracking-tight">
+          <span className="text-xs font-bold text-ink tracking-tight">
             Generated Config Output
           </span>
           {activeAdapter && (
@@ -43,7 +43,7 @@ export function AgentConfigViewer({
         </div>
 
         {renderData && renderData.config.length > 0 && (
-          <span className="text-[10px] sm:text-[11px] font-mono text-[#71717a]">
+          <span className="text-[10px] sm:text-[11px] font-mono text-dim">
             {renderData.config.length} target file(s)
           </span>
         )}
@@ -51,15 +51,15 @@ export function AgentConfigViewer({
 
       <div className="p-3 sm:p-4 space-y-4">
         {rendering && (
-          <div className="py-12 text-center text-xs text-[#71717a]">
+          <div className="py-12 text-center text-xs text-dim">
             Rendering config...
           </div>
         )}
         {!rendering && error && (
-          <div className="py-12 text-center text-xs text-[#9393a0]">{error}</div>
+          <div className="py-12 text-center text-xs text-dim">{error}</div>
         )}
         {!rendering && !error && (!renderData || renderData.config.length === 0) && (
-          <div className="py-12 text-center text-xs text-[#71717a]">
+          <div className="py-12 text-center text-xs text-dim">
             No config template available for this harness.
           </div>
         )}
@@ -67,10 +67,10 @@ export function AgentConfigViewer({
           renderData.config.map((cfg, idx) => (
             <div key={`${cfg.path}-${idx}`} className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-mono text-[#a1a1aa] min-w-0">
-                  <span className="text-[#60a5fa] shrink-0">File:</span>
-                  <span className="text-white truncate">{cfg.path}</span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#131620] text-[#a1a1aa] border border-[#1c1f2b] shrink-0">
+                <div className="flex items-center gap-2 text-xs font-mono text-muted min-w-0">
+                  <span className="text-accent-3 shrink-0">File:</span>
+                  <span className="text-ink truncate">{cfg.path}</span>
+                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-surface-2 text-muted border border-line shrink-0">
                     {cfg.mode || "merge"}
                   </span>
                 </div>
@@ -78,13 +78,13 @@ export function AgentConfigViewer({
                 <button
                   type="button"
                   onClick={() => onCopyConfig(cfg.content, idx)}
-                  className="shrink-0 flex items-center gap-1 text-[11px] text-[#a1a1aa] hover:text-white px-2.5 py-1 rounded bg-[#131620] hover:bg-[#1a1e2b] border border-[#1c1f2b] transition cursor-pointer"
+                  className="shrink-0 flex items-center gap-1 text-[11px] text-muted hover:text-ink px-2.5 py-1 rounded bg-surface-2 hover:bg-surface-3 border border-line transition cursor-pointer"
                   title="Copy configuration snippet"
                 >
                   {copiedConfigIndex === idx ? (
                     <>
-                      <Check className="h-3 w-3 text-emerald-400 shrink-0" />
-                      <span className="text-emerald-400">Copied</span>
+                      <Check className="h-3 w-3 text-ok shrink-0" />
+                      <span className="text-ok">Copied</span>
                     </>
                   ) : (
                     <>
@@ -95,7 +95,7 @@ export function AgentConfigViewer({
                 </button>
               </div>
 
-              <pre className="p-3 sm:p-3.5 rounded-lg bg-[#0c0e14] border border-[#1c1f2b] text-xs font-mono text-[#e4e4e7] overflow-x-auto max-h-96 select-all leading-relaxed w-full min-w-0">
+              <pre className="p-3 sm:p-3.5 rounded-lg bg-inset border border-line text-xs font-mono text-ink-2 overflow-x-auto max-h-96 select-all leading-relaxed w-full min-w-0">
                 {cfg.content}
               </pre>
             </div>
@@ -104,7 +104,7 @@ export function AgentConfigViewer({
       </div>
 
       {/* Tips */}
-      <div className="bg-[#0c0e14] border-t border-[#1c1f2b] px-3 sm:px-4 py-2.5 text-[10px] sm:text-[11px] text-[#9393a0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1">
+      <div className="bg-inset border-t border-line px-3 sm:px-4 py-2.5 text-[10px] sm:text-[11px] text-dim flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1">
         <span>Undo it any time with <code>bansos setup {selectedAdapterId} --undo</code>.</span>
       </div>
     </div>

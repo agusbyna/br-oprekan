@@ -10,11 +10,11 @@ export function getWireLabel(wire: string): string {
 export function getWireBadge(wire?: string) {
   switch (wire) {
     case "anthropic":
-      return { label: "Anthropic Messages API", color: "text-amber-300 bg-amber-950/60 border-amber-800/40" };
+      return { label: "Anthropic Messages API", color: "text-warn bg-warn-soft border-warn-line" };
     case "responses":
-      return { label: "OpenAI Responses API", color: "text-purple-300 bg-purple-950/60 border-purple-800/40" };
+      return { label: "OpenAI Responses API", color: "text-violet bg-violet-soft border-violet-line" };
     default:
-      return { label: "OpenAI Chat Completions API", color: "text-blue-300 bg-blue-950/60 border-blue-800/40" };
+      return { label: "OpenAI Chat Completions API", color: "text-info bg-info-soft border-info-line" };
   }
 }
 
@@ -39,25 +39,25 @@ export function getHarnessStrategy(mode: ModelMode, modelCount: number) {
       return {
         label: `Haiku, Sonnet and Opus from ${modelCount} model${modelCount === 1 ? "" : "s"}`,
         description: "Maps Haiku to a fast model and Sonnet and Opus to reasoning models",
-        color: "text-amber-300 bg-amber-950/60 border-amber-800/40",
+        color: "text-warn bg-warn-soft border-warn-line",
       };
     case "list":
       return {
         label: `${modelCount} model${modelCount === 1 ? "" : "s"} registered`,
         description: `Registers ${modelCount} free models in the agent config`,
-        color: "text-emerald-300 bg-emerald-950/60 border-emerald-800/40",
+        color: "text-ok bg-ok-soft border-ok-line",
       };
     case "discovery":
       return {
         label: "Discovers models from /v1/models",
         description: "The agent lists the live models from bansos itself",
-        color: "text-cyan-300 bg-cyan-950/60 border-cyan-800/40",
+        color: "text-info bg-info-soft border-info-line",
       };
     default:
       return {
         label: "Catalog default model",
         description: "Sets the catalog's default reasoning model",
-        color: "text-blue-300 bg-blue-950/60 border-blue-800/40",
+        color: "text-info bg-info-soft border-info-line",
       };
   }
 }

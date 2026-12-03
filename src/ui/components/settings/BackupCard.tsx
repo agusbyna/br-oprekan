@@ -152,37 +152,37 @@ export function BackupCard({ onRestored }: BackupCardProps) {
   }
 
   return (
-    <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-4 sm:p-5 shadow-xs space-y-4">
-      <div className="border-b border-[#1c1f2b] pb-3">
-        <span className="text-xs font-bold text-white tracking-tight uppercase">Backup & Data Management</span>
-        <p className="text-[11px] text-[#71717a]">
+    <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="border-b border-line pb-3">
+        <span className="text-xs font-bold text-ink tracking-tight uppercase">Backup & Data Management</span>
+        <p className="text-[11px] text-dim">
           Export your daemon configuration, usage history, and relay endpoints to a portable JSON file, or restore from a previous snapshot.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-800/40 bg-rose-950/40 p-3 text-xs text-rose-300 flex items-center gap-2">
-          <TriangleAlert className="h-4 w-4 shrink-0 text-rose-400" />
+        <div className="rounded-lg border border-danger-line bg-danger-soft p-3 text-xs text-danger flex items-center gap-2">
+          <TriangleAlert className="h-4 w-4 shrink-0 text-danger" />
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div className="rounded-lg border border-emerald-800/40 bg-emerald-950/40 p-3 text-xs text-emerald-300 flex items-center gap-2">
-          <Check className="h-4 w-4 shrink-0 text-emerald-400" />
+        <div className="rounded-lg border border-ok-line bg-ok-soft p-3 text-xs text-ok flex items-center gap-2">
+          <Check className="h-4 w-4 shrink-0 text-ok" />
           <span>{success}</span>
         </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* export section */}
-        <div className="rounded-lg border border-[#1c1f2b] bg-[#0c0e14] p-4 flex flex-col justify-between space-y-3">
+        <div className="rounded-lg border border-line bg-inset p-4 flex flex-col justify-between space-y-3">
           <div>
             <div className="flex items-center gap-2">
-              <Download className="h-4 w-4 text-[#2563eb]" />
-              <span className="text-xs font-semibold text-white">Export Backup</span>
+              <Download className="h-4 w-4 text-accent" />
+              <span className="text-xs font-semibold text-ink">Export Backup</span>
             </div>
-            <p className="text-[11px] text-[#9393a0] mt-1">
+            <p className="text-[11px] text-dim mt-1">
               Creates a downloadable JSON bundle containing your security preferences, port/bind config, upstream relay settings, and full activity logs.
             </p>
           </div>
@@ -190,7 +190,7 @@ export function BackupCard({ onRestored }: BackupCardProps) {
             type="button"
             disabled={exporting}
             onClick={() => void handleExport()}
-            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#2563eb] hover:bg-[#3b82f6] text-white text-xs font-medium cursor-pointer disabled:opacity-50 min-h-10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-accent hover:bg-accent-2 text-on-accent text-xs font-medium cursor-pointer disabled:opacity-50 min-h-10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
             <span>{exporting ? "Generating backup..." : "Download Backup (.json)"}</span>
@@ -198,13 +198,13 @@ export function BackupCard({ onRestored }: BackupCardProps) {
         </div>
 
         {/* restore section */}
-        <div className="rounded-lg border border-[#1c1f2b] bg-[#0c0e14] p-4 flex flex-col justify-between space-y-3">
+        <div className="rounded-lg border border-line bg-inset p-4 flex flex-col justify-between space-y-3">
           <div>
             <div className="flex items-center gap-2">
-              <Upload className="h-4 w-4 text-emerald-400" />
-              <span className="text-xs font-semibold text-white">Restore from Backup</span>
+              <Upload className="h-4 w-4 text-ok" />
+              <span className="text-xs font-semibold text-ink">Restore from Backup</span>
             </div>
-            <p className="text-[11px] text-[#9393a0] mt-1">
+            <p className="text-[11px] text-dim mt-1">
               Select a previously exported JSON backup file to selectively restore configuration, request logs, or relay rules.
             </p>
           </div>
@@ -221,7 +221,7 @@ export function BackupCard({ onRestored }: BackupCardProps) {
             type="button"
             disabled={restoring}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#1c1f2b] hover:bg-[#2b334a] border border-[#2e2e38] text-white text-xs font-medium cursor-pointer disabled:opacity-50 min-h-10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-surface-4 hover:bg-surface-5 border border-line-strong text-ink text-xs font-medium cursor-pointer disabled:opacity-50 min-h-10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Upload className="h-4 w-4" />
             <span>Select Backup File...</span>
@@ -231,32 +231,32 @@ export function BackupCard({ onRestored }: BackupCardProps) {
 
       {/* restore preview and selective picker */}
       {parsed && (
-        <div className="rounded-lg border border-[#2b334a] bg-[#141824] p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-[#1c1f2b] pb-2">
+        <div className="rounded-lg border border-line-hover bg-surface-3 p-4 space-y-3">
+          <div className="flex items-center justify-between border-b border-line pb-2">
             <div className="flex items-center gap-2">
-              <FileJson className="h-4 w-4 text-emerald-400" />
-              <span className="text-xs font-semibold text-white">{parsed.filename}</span>
-              <span className="text-[10px] text-[#71717a] font-mono">({parsed.sizeKb} KB)</span>
+              <FileJson className="h-4 w-4 text-ok" />
+              <span className="text-xs font-semibold text-ink">{parsed.filename}</span>
+              <span className="text-[10px] text-dim font-mono">({parsed.sizeKb} KB)</span>
             </div>
             <button
               type="button"
               onClick={() => setParsed(null)}
-              className="text-[11px] text-[#9393a0] hover:text-white cursor-pointer"
+              className="text-[11px] text-dim hover:text-ink cursor-pointer"
             >
               Cancel
             </button>
           </div>
 
-          <span className="block text-[11px] text-[#d4d4d8]">Components detected in backup. Choose what to restore:</span>
+          <span className="block text-[11px] text-ink-2">Components detected in backup. Choose what to restore:</span>
 
           <div className="space-y-2">
             {parsed.hasConfig && (
-              <label className="flex items-center gap-2.5 text-xs text-white cursor-pointer select-none">
+              <label className="flex items-center gap-2.5 text-xs text-ink cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={restoreConfig}
                   onChange={(e) => setRestoreConfig((e.target as HTMLInputElement).checked)}
-                  className="rounded border-[#71717a] text-[#2563eb] focus:ring-0 focus:ring-offset-0 bg-[#0c0e14] h-4 w-4"
+                  className="rounded border-line-hover text-accent focus:ring-0 focus:ring-offset-0 bg-inset h-4 w-4"
                 />
                 <span>Daemon Configuration (port, bind, security policies)</span>
               </label>
@@ -264,17 +264,17 @@ export function BackupCard({ onRestored }: BackupCardProps) {
 
             {parsed.activityCount > 0 && (
               <div className="space-y-1.5 pl-0.5">
-                <label className="flex items-center gap-2.5 text-xs text-white cursor-pointer select-none">
+                <label className="flex items-center gap-2.5 text-xs text-ink cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={restoreActivity}
                     onChange={(e) => setRestoreActivity((e.target as HTMLInputElement).checked)}
-                    className="rounded border-[#71717a] text-[#2563eb] focus:ring-0 focus:ring-offset-0 bg-[#0c0e14] h-4 w-4"
+                    className="rounded border-line-hover text-accent focus:ring-0 focus:ring-offset-0 bg-inset h-4 w-4"
                   />
                   <span>Activity & Request History ({parsed.activityCount} events)</span>
                 </label>
                 {restoreActivity && (
-                  <div className="ml-6 flex items-center gap-4 text-[11px] text-[#9393a0]">
+                  <div className="ml-6 flex items-center gap-4 text-[11px] text-dim">
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input
                         type="radio"
@@ -299,23 +299,23 @@ export function BackupCard({ onRestored }: BackupCardProps) {
             )}
 
             {parsed.hasRelay && (
-              <label className="flex items-center gap-2.5 text-xs text-white cursor-pointer select-none">
+              <label className="flex items-center gap-2.5 text-xs text-ink cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={restoreRelay}
                   onChange={(e) => setRestoreRelay((e.target as HTMLInputElement).checked)}
-                  className="rounded border-[#71717a] text-[#2563eb] focus:ring-0 focus:ring-offset-0 bg-[#0c0e14] h-4 w-4"
+                  className="rounded border-line-hover text-accent focus:ring-0 focus:ring-offset-0 bg-inset h-4 w-4"
                 />
                 <span>Relay & Upstream Endpoints</span>
               </label>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#1c1f2b]">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
             <button
               type="button"
               onClick={() => setParsed(null)}
-              className="px-3 py-1.5 rounded-md bg-[#202026] hover:bg-[#2b2b36] border border-[#2e2e38] text-xs font-medium text-[#d4d4d8] cursor-pointer"
+              className="px-3 py-1.5 rounded-md bg-surface-4 hover:bg-surface-5 border border-line-strong text-xs font-medium text-ink-2 cursor-pointer"
             >
               Cancel
             </button>
@@ -323,7 +323,7 @@ export function BackupCard({ onRestored }: BackupCardProps) {
               type="button"
               disabled={restoring || (!restoreConfig && !restoreActivity && !restoreRelay)}
               onClick={() => void handleApplyRestore()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-xs font-semibold text-white cursor-pointer disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-xs font-semibold text-on-accent cursor-pointer disabled:opacity-40"
             >
               {restoring ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
               <span>{restoring ? "Restoring..." : "Restore Selected"}</span>
@@ -333,10 +333,10 @@ export function BackupCard({ onRestored }: BackupCardProps) {
       )}
 
       {/* maintenance section */}
-      <div className="rounded-lg border border-rose-950/40 bg-[#0e0a0d] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-lg border border-danger-line bg-danger-soft p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span className="block text-xs font-semibold text-rose-300">Wipe Activity Logs</span>
-          <span className="block text-[11px] text-[#8c7479] mt-0.5">
+          <span className="block text-xs font-semibold text-danger">Wipe Activity Logs</span>
+          <span className="block text-[11px] text-danger-muted mt-0.5">
             Permanently deletes all usage stats and request records in ~/.bansos/activity/. Configuration remains intact.
           </span>
         </div>
@@ -347,7 +347,7 @@ export function BackupCard({ onRestored }: BackupCardProps) {
               type="button"
               disabled={clearing}
               onClick={() => void handleClearActivity()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white cursor-pointer disabled:opacity-50 min-h-9"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-on-accent cursor-pointer disabled:opacity-50 min-h-9"
             >
               {clearing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
               <span>Confirm Wipe</span>
@@ -356,7 +356,7 @@ export function BackupCard({ onRestored }: BackupCardProps) {
               type="button"
               disabled={clearing}
               onClick={() => setConfirmClear(false)}
-              className="px-3 py-1.5 rounded-md bg-[#202026] text-xs font-medium text-[#d4d4d8] cursor-pointer min-h-9"
+              className="px-3 py-1.5 rounded-md bg-surface-4 text-xs font-medium text-ink-2 cursor-pointer min-h-9"
             >
               Cancel
             </button>
@@ -365,7 +365,7 @@ export function BackupCard({ onRestored }: BackupCardProps) {
           <button
             type="button"
             onClick={() => setConfirmClear(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-rose-900/40 bg-rose-950/20 hover:bg-rose-950/40 text-xs font-medium text-rose-300 cursor-pointer min-h-10 transition shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-danger-line bg-danger-soft hover:bg-danger-soft-hover text-xs font-medium text-danger cursor-pointer min-h-10 transition shrink-0"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>Clear Activity History</span>

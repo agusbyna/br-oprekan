@@ -32,13 +32,13 @@ export function PlaygroundMessageList({
 }: PlaygroundMessageListProps) {
   if (messages.length === 0 && !isLoading) {
     return (
-      <div className="flex-1 my-auto flex flex-col items-center justify-center text-center text-[#71717a] space-y-3 px-4 py-8">
-        <div className="p-3 rounded-2xl bg-[#0c0e14] border border-[#1c1f2b] text-emerald-400 shadow-inner">
+      <div className="flex-1 my-auto flex flex-col items-center justify-center text-center text-dim space-y-3 px-4 py-8">
+        <div className="p-3 rounded-2xl bg-inset border border-line text-ok shadow-inner">
           <Bot className="h-6 w-6 sm:h-7 sm:w-7" />
         </div>
         <div className="space-y-1">
-          <span className="text-white font-medium block text-xs sm:text-sm">Start a conversation</span>
-          <span className="text-xs text-[#71717a] max-w-sm block">
+          <span className="text-ink font-medium block text-xs sm:text-sm">Start a conversation</span>
+          <span className="text-xs text-dim max-w-sm block">
             Type a message below to start chatting with the selected model.
           </span>
         </div>
@@ -53,8 +53,8 @@ export function PlaygroundMessageList({
           key={`msg-${idx}-${msg.role}`}
           className={`flex flex-col space-y-2 rounded-xl p-3 sm:p-3.5 border transition ${
             msg.role === "user"
-              ? "bg-[#131722] border-[#2563eb]/30 ml-1.5 sm:ml-8"
-              : "bg-[#0e1017] border-[#1c1f2b] mr-1.5 sm:mr-8"
+              ? "bg-selected border-accent-line ml-1.5 sm:ml-8"
+              : "bg-header border-line mr-1.5 sm:mr-8"
           }`}
         >
           {/* Author */}
@@ -62,15 +62,15 @@ export function PlaygroundMessageList({
             <div className="flex items-center gap-1.5 font-semibold min-w-0">
               {msg.role === "user" ? (
                 <>
-                  <User className="h-3.5 w-3.5 text-[#60a5fa] shrink-0" />
-                  <span className="text-[#60a5fa]">You</span>
+                  <User className="h-3.5 w-3.5 text-accent-3 shrink-0" />
+                  <span className="text-accent-3">You</span>
                 </>
               ) : (
                 <>
-                  <Bot className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                  <span className="text-white truncate">{msg.model ?? selectedModel}</span>
+                  <Bot className="h-3.5 w-3.5 text-ok shrink-0" />
+                  <span className="text-ink truncate">{msg.model ?? selectedModel}</span>
                   {msg.protocol && (
-                    <span className="px-1 rounded bg-[#131620] border border-[#1c1f2b] text-[10px] font-mono font-normal text-[#a1a1aa] shrink-0">
+                    <span className="px-1 rounded bg-surface-2 border border-line text-[10px] font-mono font-normal text-muted shrink-0">
                       {msg.protocol}
                     </span>
                   )}
@@ -78,7 +78,7 @@ export function PlaygroundMessageList({
               )}
             </div>
 
-            <div className="flex items-center gap-2 text-[#71717a] font-mono text-[10px] shrink-0">
+            <div className="flex items-center gap-2 text-dim font-mono text-[10px] shrink-0">
               {msg.metrics && (
                 <span className="hidden sm:inline">
                   {msg.metrics.totalMs}ms • {msg.metrics.tokenCount} tokens
@@ -88,12 +88,12 @@ export function PlaygroundMessageList({
               <button
                 type="button"
                 onClick={() => onCopyMessage(msg.content, idx)}
-                className="text-[#71717a] hover:text-white p-1 rounded transition cursor-pointer"
+                className="text-dim hover:text-ink p-1 rounded transition cursor-pointer"
                 title="Copy message text"
                 aria-label="Copy message text"
               >
                 {copiedMsgIdx === idx ? (
-                  <Check className="h-3 w-3 text-emerald-400" />
+                  <Check className="h-3 w-3 text-ok" />
                 ) : (
                   <Copy className="h-3 w-3" />
                 )}
@@ -103,24 +103,24 @@ export function PlaygroundMessageList({
 
           {/* Thinking */}
           {msg.reasoning && (
-            <div className="rounded-lg border border-[#1c1f2b] bg-[#0c0e14] overflow-hidden text-[11px]">
+            <div className="rounded-lg border border-line bg-inset overflow-hidden text-[11px]">
               <button
                 type="button"
                 onClick={() => onToggleReasoning(idx)}
-                className="w-full flex items-center justify-between px-3 py-1.5 bg-[#10121a] text-blue-400 hover:bg-[#141620] transition cursor-pointer"
+                className="w-full flex items-center justify-between px-3 py-1.5 bg-surface text-info hover:bg-surface-3 transition cursor-pointer"
               >
                 <div className="flex items-center gap-1.5">
-                  <Brain className="h-3 w-3 shrink-0 text-blue-400" />
+                  <Brain className="h-3 w-3 shrink-0 text-info" />
                   <span>Thinking Process</span>
                 </div>
                 <ChevronDown
-                  className={`h-3 w-3 text-[#71717a] shrink-0 transition-transform duration-150 ${
+                  className={`h-3 w-3 text-dim shrink-0 transition-transform duration-150 ${
                     openReasoningMap[idx] === false ? "" : "rotate-180"
                   }`}
                 />
               </button>
               {openReasoningMap[idx] !== false && (
-                <div className="p-3 text-[#94a3b8] whitespace-pre-wrap leading-relaxed border-t border-[#1c1f2b] bg-[#08090d]">
+                <div className="p-3 text-dim whitespace-pre-wrap leading-relaxed border-t border-line bg-page-deep">
                   {msg.reasoning}
                 </div>
               )}
@@ -134,20 +134,20 @@ export function PlaygroundMessageList({
                   key={imgIdx}
                   src={img}
                   alt="Attached image"
-                  className="max-h-48 max-w-xs rounded-lg border border-[#2a2d3d] object-contain bg-black/40"
+                  className="max-h-48 max-w-xs rounded-lg border border-line-strong object-contain bg-black/40"
                 />
               ))}
             </div>
           )}
 
           {/* Content */}
-          <div className="text-[#f4f4f6] whitespace-pre-wrap break-words leading-relaxed text-xs">
+          <div className="text-ink whitespace-pre-wrap break-words leading-relaxed text-xs">
             {msg.content}
           </div>
 
           {msg.error && (
-            <div className="p-2 rounded bg-rose-950/40 border border-rose-800/40 text-rose-300 text-[11px] flex items-center gap-1.5">
-              <AlertCircle className="h-3.5 w-3.5 text-rose-400 shrink-0" />
+            <div className="p-2 rounded bg-danger-soft border border-danger-line text-danger text-[11px] flex items-center gap-1.5">
+              <AlertCircle className="h-3.5 w-3.5 text-danger shrink-0" />
               <span>{msg.error}</span>
             </div>
           )}
@@ -156,12 +156,12 @@ export function PlaygroundMessageList({
 
       {/* Live streaming message */}
       {isLoading && (
-        <div className="flex flex-col space-y-2 rounded-xl p-3 sm:p-3.5 border bg-[#141418] border-[#24242e] mr-1.5 sm:mr-8 transition">
+        <div className="flex flex-col space-y-2 rounded-xl p-3 sm:p-3.5 border bg-surface border-line-strong mr-1.5 sm:mr-8 transition">
           <div className="flex items-center gap-1.5 font-semibold text-[11px]">
-            <Bot className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-            <span className="text-white truncate">{pendingModel ?? selectedModel}</span>
+            <Bot className="h-3.5 w-3.5 text-ok shrink-0" />
+            <span className="text-ink truncate">{pendingModel ?? selectedModel}</span>
             {pendingProtocol && (
-              <span className="px-1 rounded bg-[#131620] border border-[#1c1f2b] text-[10px] font-mono font-normal text-[#a1a1aa] shrink-0">
+              <span className="px-1 rounded bg-surface-2 border border-line text-[10px] font-mono font-normal text-muted shrink-0">
                 {pendingProtocol}
               </span>
             )}
@@ -169,12 +169,12 @@ export function PlaygroundMessageList({
 
           {/* Live thinking */}
           {liveReasoning && (
-            <div className="rounded-lg border border-[#2a2a36] bg-[#101014] overflow-hidden text-[11px]">
-              <div className="px-3 py-1.5 bg-[#16161c] text-emerald-400 flex items-center gap-1.5 font-medium">
-                <Brain className="h-3 w-3 shrink-0 text-blue-400" />
+            <div className="rounded-lg border border-line-strong bg-surface overflow-hidden text-[11px]">
+              <div className="px-3 py-1.5 bg-surface-4 text-ok flex items-center gap-1.5 font-medium">
+                <Brain className="h-3 w-3 shrink-0 text-info" />
                 <span>Thinking...</span>
               </div>
-              <div className="p-3 text-[#94a3b8] whitespace-pre-wrap leading-relaxed border-t border-[#202028] bg-[#0c0c10]">
+              <div className="p-3 text-dim whitespace-pre-wrap leading-relaxed border-t border-line-strong bg-inset">
                 {liveReasoning}
               </div>
             </div>
@@ -182,29 +182,29 @@ export function PlaygroundMessageList({
 
           {/* Live content */}
           {liveContent && (
-            <div className="text-[#f4f4f6] whitespace-pre-wrap break-words leading-relaxed text-xs">
+            <div className="text-ink whitespace-pre-wrap break-words leading-relaxed text-xs">
               {liveContent}
-              <span className="inline-block w-2 h-3.5 ml-1 bg-[#3b82f6] animate-pulse align-middle" />
+              <span className="inline-block w-2 h-3.5 ml-1 bg-accent-2 animate-pulse align-middle" />
             </div>
           )}
           {!liveContent && !liveReasoning && (
-            <div className="py-2.5 flex items-center gap-2 text-xs text-[#9393a0]">
+            <div className="py-2.5 flex items-center gap-2 text-xs text-dim">
               <span className="flex gap-1 items-center">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#3b82f6] animate-pulse" />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#3b82f6] animate-pulse [animation-delay:200ms]" />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#3b82f6] animate-pulse [animation-delay:400ms]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-accent-2 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-accent-2 animate-pulse [animation-delay:200ms]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-accent-2 animate-pulse [animation-delay:400ms]" />
               </span>
-              <span className="font-sans text-[11px] text-[#a1a1aa]">Generating response...</span>
+              <span className="font-sans text-[11px] text-muted">Generating response...</span>
             </div>
           )}
         </div>
       )}
 
       {globalError && (
-        <div className="p-3 rounded-lg bg-rose-950/50 border border-rose-800/60 text-rose-300 flex items-start gap-2.5">
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
+        <div className="p-3 rounded-lg bg-danger-soft border border-danger-line text-danger flex items-start gap-2.5">
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-danger" />
           <div className="space-y-1 min-w-0">
-            <div className="font-semibold text-white">Generation Error</div>
+            <div className="font-semibold text-ink">Generation Error</div>
             <div className="text-xs break-all">{globalError}</div>
           </div>
         </div>

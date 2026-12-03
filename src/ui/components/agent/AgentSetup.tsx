@@ -176,46 +176,46 @@ export function AgentSetup({ models, daemonPort, onCatalogStale }: AgentSetupPro
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-4 sm:p-5 shadow-xs">
+      <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+              <h2 className="text-base sm:text-lg font-bold text-ink tracking-tight">
                 Coding Agent Setup (Harness)
               </h2>
-              <span className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-[#1c1d24] text-emerald-400 border border-emerald-800/40 font-mono shrink-0">
+              <span className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-surface-4 text-ok border border-ok-line font-mono shrink-0">
                 {adapters.length > 0 ? `${adapters.length} Agents Supported` : "Agents Supported"}
               </span>
             </div>
-            <p className="text-xs text-[#9393a0]">
+            <p className="text-xs text-dim">
               Generate 1-click terminal setup commands and configuration files for your AI coding agents.
             </p>
           </div>
 
           <div className="flex items-center gap-2 self-stretch sm:self-auto justify-between sm:justify-end shrink-0">
-            <div className="text-left sm:text-right bg-[#0c0e14] border border-[#1c1f2b] px-3 py-1.5 rounded-lg">
-              <div className="text-[10px] text-[#a1a1aa] uppercase font-mono tracking-wider">API Endpoint</div>
-              <div className="text-xs font-mono text-emerald-400">{apiEndpoint}</div>
+            <div className="text-left sm:text-right bg-inset border border-line px-3 py-1.5 rounded-lg">
+              <div className="text-[10px] text-muted uppercase font-mono tracking-wider">API Endpoint</div>
+              <div className="text-xs font-mono text-ok">{apiEndpoint}</div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Configuration */}
-      <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-4 sm:p-5 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#1c1f2b] pb-3">
+      <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
           <div>
-            <span className="text-xs font-bold text-white tracking-tight uppercase">
+            <span className="text-xs font-bold text-ink tracking-tight uppercase">
               Agent & Model Configuration
             </span>
-            <p className="text-[11px] text-[#71717a]">
+            <p className="text-[11px] text-dim">
               Pick your coding agent, then which models bansos writes into its config.
             </p>
           </div>
 
           {activeAdapter && (
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap self-start sm:self-auto">
-              <span className="text-[11px] font-mono text-[#71717a] hidden sm:inline">
+              <span className="text-[11px] font-mono text-dim hidden sm:inline">
                 API Protocol:
               </span>
               <span className={`text-[10px] sm:text-[11px] px-2 sm:px-2.5 py-0.5 rounded-full border font-medium ${getWireBadge(activeAdapter.wire).color}`}>
@@ -229,10 +229,10 @@ export function AgentSetup({ models, daemonPort, onCatalogStale }: AgentSetupPro
           {/* Target Harness */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#a1a1aa]">
+              <span className="text-xs font-medium text-muted">
                 Coding Agent / Tool
               </span>
-              <span className="text-[10px] sm:text-[11px] font-mono text-[#a1a1aa]">
+              <span className="text-[10px] sm:text-[11px] font-mono text-muted">
                 {adapters.length} available
               </span>
             </div>
@@ -254,20 +254,20 @@ export function AgentSetup({ models, daemonPort, onCatalogStale }: AgentSetupPro
                   setAdapterDropdownOpen(!adapterDropdownOpen);
                   setModelDropdownOpen(false);
                 }}
-                className="w-full min-h-10.5 flex items-center justify-between bg-[#0c0e14] hover:bg-[#131620] border border-[#1c1f2b] hover:border-[#2b334a] rounded-lg px-3 py-2 text-xs font-medium text-white transition cursor-pointer"
+                className="w-full min-h-10.5 flex items-center justify-between bg-inset hover:bg-surface-2 border border-line hover:border-line-hover rounded-lg px-3 py-2 text-xs font-medium text-ink transition cursor-pointer"
               >
                 <div className="flex items-center gap-2 truncate">
-                  <Code2 className="h-4 w-4 text-[#60a5fa] shrink-0" />
+                  <Code2 className="h-4 w-4 text-accent-3 shrink-0" />
                   <span className="truncate">
                     {activeAdapter ? activeAdapter.name : "Select Agent..."}
                   </span>
                   {activeAdapter && (
-                    <span className="text-[10px] font-mono uppercase text-[#71717a] ml-1 shrink-0">
+                    <span className="text-[10px] font-mono uppercase text-dim ml-1 shrink-0">
                       ({activeAdapter.wire})
                     </span>
                   )}
                 </div>
-                <ChevronDown className={`h-3.5 w-3.5 text-[#71717a] shrink-0 transition-transform duration-150 ${adapterDropdownOpen ? "rotate-180" : ""}`} />
+                <ChevronDown className={`h-3.5 w-3.5 text-dim shrink-0 transition-transform duration-150 ${adapterDropdownOpen ? "rotate-180" : ""}`} />
               </button>
 
               {adapterDropdownOpen && (
@@ -286,18 +286,18 @@ export function AgentSetup({ models, daemonPort, onCatalogStale }: AgentSetupPro
           {/* Models */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#a1a1aa]">
+              <span className="text-xs font-medium text-muted">
                 {modelFieldLabel}
               </span>
               {mode !== "discovery" && (
-                <span className="text-[10px] sm:text-[11px] font-mono text-[#9393a0]">
+                <span className="text-[10px] sm:text-[11px] font-mono text-dim">
                   {models.length} available
                 </span>
               )}
             </div>
 
             {mode === "discovery" ? (
-              <p className="min-h-10.5 flex items-center rounded-lg border border-dashed border-[#1c1f2b] px-3 py-2 text-xs text-[#9393a0]">
+              <p className="min-h-10.5 flex items-center rounded-lg border border-dashed border-line px-3 py-2 text-xs text-dim">
                 {activeAdapter?.name ?? "This agent"} lists the live models from /v1/models itself, so there is nothing to pick here.
               </p>
             ) : (
@@ -316,17 +316,17 @@ export function AgentSetup({ models, daemonPort, onCatalogStale }: AgentSetupPro
                     setModelDropdownOpen(!modelDropdownOpen);
                     setAdapterDropdownOpen(false);
                   }}
-                  className={`w-full min-h-10.5 flex items-center justify-between bg-[#0c0e14] hover:bg-[#131620] border rounded-lg px-3 py-2 text-xs font-medium text-white transition cursor-pointer ${
-                    nothingChecked ? "border-rose-500" : "border-[#1c1f2b] hover:border-[#2b334a]"
+                  className={`w-full min-h-10.5 flex items-center justify-between bg-inset hover:bg-surface-2 border rounded-lg px-3 py-2 text-xs font-medium text-ink transition cursor-pointer ${
+                    nothingChecked ? "border-rose-500" : "border-line hover:border-line-hover"
                   }`}
                 >
                   <div className="flex items-center gap-2 truncate">
-                    <Cpu className="h-3.5 w-3.5 text-[#9393a0] shrink-0" />
+                    <Cpu className="h-3.5 w-3.5 text-dim shrink-0" />
                     <span className="truncate font-mono">
                       {picksList ? modelTriggerText : selectedModel || "Auto (catalog default)"}
                     </span>
                   </div>
-                  <ChevronDown className={`h-3.5 w-3.5 text-[#9393a0] shrink-0 transition-transform duration-150 ${modelDropdownOpen ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`h-3.5 w-3.5 text-dim shrink-0 transition-transform duration-150 ${modelDropdownOpen ? "rotate-180" : ""}`} />
                 </button>
 
                 {modelDropdownOpen && picksList && (
@@ -352,13 +352,13 @@ export function AgentSetup({ models, daemonPort, onCatalogStale }: AgentSetupPro
               </div>
             )}
             {nothingChecked && (
-              <p className="text-[11px] text-rose-300 flex items-center gap-1.5">
+              <p className="text-[11px] text-danger flex items-center gap-1.5">
                 <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
                 Pick at least one model, or check All models.
               </p>
             )}
             {mode === "tiered" && !nothingChecked && (
-              <p className="text-[11px] text-[#9393a0]">Haiku gets the fastest model you check; Sonnet and Opus get reasoning models.</p>
+              <p className="text-[11px] text-dim">Haiku gets the fastest model you check; Sonnet and Opus get reasoning models.</p>
             )}
           </div>
         </div>
@@ -367,12 +367,12 @@ export function AgentSetup({ models, daemonPort, onCatalogStale }: AgentSetupPro
       {/* Setup & Config */}
       <div className="space-y-4">
         {/* Terminal setup */}
-        <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-4 sm:p-5 shadow-xs space-y-3">
+        <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-xs space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-            <span className="text-xs font-bold text-white tracking-tight">
+            <span className="text-xs font-bold text-ink tracking-tight">
               1-Click Terminal Setup
             </span>
-            <span className="text-[10px] sm:text-[11px] font-mono text-[#71717a]">
+            <span className="text-[10px] sm:text-[11px] font-mono text-dim">
               Automatically updates agent config without overwriting your custom keys
             </span>
           </div>
@@ -387,10 +387,10 @@ export function AgentSetup({ models, daemonPort, onCatalogStale }: AgentSetupPro
                 handleCopyCli();
               }
             }}
-            className="flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-lg bg-[#0c0e14] border border-[#1c1f2b] hover:border-[#2b334a] transition cursor-pointer group min-w-0 w-full"
+            className="flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-lg bg-inset border border-line hover:border-line-hover transition cursor-pointer group min-w-0 w-full"
             title="Click to copy terminal command"
           >
-            <code className={`text-xs font-mono truncate min-w-0 flex-1 ${nothingChecked ? "text-[#9393a0]" : "text-emerald-400 select-all"}`}>
+            <code className={`text-xs font-mono truncate min-w-0 flex-1 ${nothingChecked ? "text-dim" : "text-ok select-all"}`}>
               {nothingChecked ? "Pick at least one model first" : cliCommand}
             </code>
             <button
@@ -399,29 +399,29 @@ export function AgentSetup({ models, daemonPort, onCatalogStale }: AgentSetupPro
                 e.stopPropagation();
                 handleCopyCli();
               }}
-              className="shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md bg-[#131620] hover:bg-[#1a1e2b] active:bg-[#0c0e14] border border-[#1c1f2b] text-xs font-medium text-[#d4d4d8] hover:text-white transition cursor-pointer shadow-xs"
+              className="shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md bg-surface-2 hover:bg-surface-3 active:bg-inset border border-line text-xs font-medium text-ink-2 hover:text-ink transition cursor-pointer shadow-xs"
               title="Copy terminal command"
             >
               {copiedCli ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                  <span className="text-emerald-400 font-semibold text-xs">Copied</span>
+                  <Check className="h-3.5 w-3.5 text-ok shrink-0" />
+                  <span className="text-ok font-semibold text-xs">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="h-3.5 w-3.5 text-[#a1a1aa] shrink-0" />
+                  <Copy className="h-3.5 w-3.5 text-muted shrink-0" />
                   <span className="text-xs">Copy</span>
                 </>
               )}
             </button>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#1c1f2b]">
-            <div className="text-[11px] text-[#9393a0] min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-line">
+            <div className="text-[11px] text-dim min-w-0">
               {activeAdapter?.status === "configured" ? (
-                <span className="text-emerald-400">{activeAdapter.name} already points at bansos.</span>
+                <span className="text-ok">{activeAdapter.name} already points at bansos.</span>
               ) : activeAdapter?.status === "unconfigured" ? (
-                <span className="text-amber-300">{activeAdapter.name} has a config file, but bansos is not in it yet.</span>
+                <span className="text-warn">{activeAdapter.name} has a config file, but bansos is not in it yet.</span>
               ) : (
                 <span>Or let bansos write the config for you on the machine it runs on.</span>
               )}
@@ -432,14 +432,14 @@ export function AgentSetup({ models, daemonPort, onCatalogStale }: AgentSetupPro
                   <button
                     type="button"
                     onClick={() => setConfirmUndo(false)}
-                    className="px-3 min-h-9 rounded-md bg-[#131620] border border-[#1c1f2b] text-xs text-[#d4d4d8] hover:text-white cursor-pointer"
+                    className="px-3 min-h-9 rounded-md bg-surface-2 border border-line text-xs text-ink-2 hover:text-ink cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleSetup(true)}
-                    className="px-3 min-h-9 rounded-md bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white cursor-pointer"
+                    className="px-3 min-h-9 rounded-md bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-on-accent cursor-pointer"
                   >
                     Remove bansos config
                   </button>
@@ -450,7 +450,7 @@ export function AgentSetup({ models, daemonPort, onCatalogStale }: AgentSetupPro
                     type="button"
                     onClick={() => setConfirmUndo(true)}
                     disabled={applying !== null || activeAdapter?.status === "missing"}
-                    className="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-md bg-[#131620] hover:bg-[#1a1e2b] border border-[#1c1f2b] text-xs font-medium text-[#d4d4d8] hover:text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-md bg-surface-2 hover:bg-surface-3 border border-line text-xs font-medium text-ink-2 hover:text-ink cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {applying === "undo" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Undo2 className="h-3.5 w-3.5" />}
                     <span>Undo</span>
@@ -459,7 +459,7 @@ export function AgentSetup({ models, daemonPort, onCatalogStale }: AgentSetupPro
                     type="button"
                     onClick={() => void handleSetup(false)}
                     disabled={applying !== null || !activeAdapter || nothingChecked}
-                    className="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-md bg-[#2563eb] hover:bg-[#1d4ed8] text-xs font-semibold text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-md bg-accent hover:bg-accent-strong-hover text-xs font-semibold text-on-accent cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {applying === "apply" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                     <span>{activeAdapter?.status === "configured" ? "Apply again" : "Apply"}</span>
@@ -470,26 +470,26 @@ export function AgentSetup({ models, daemonPort, onCatalogStale }: AgentSetupPro
           </div>
 
           {setupError && (
-            <p className="text-xs text-rose-300 flex items-center gap-1.5">
+            <p className="text-xs text-danger flex items-center gap-1.5">
               <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
               {setupError}
             </p>
           )}
 
           {setupResult && (
-            <ul className="rounded-lg bg-[#0c0e14] border border-[#1c1f2b] p-3 space-y-1 text-[11px] font-mono">
-              {setupResult.lines.length === 0 && <li className="text-[#71717a]">Nothing to change.</li>}
+            <ul className="rounded-lg bg-inset border border-line p-3 space-y-1 text-[11px] font-mono">
+              {setupResult.lines.length === 0 && <li className="text-dim">Nothing to change.</li>}
               {setupResult.lines.map((line, i) => (
                 <li
                   key={i}
                   className={`break-all ${
                     line.kind === "ok"
-                      ? "text-emerald-400"
+                      ? "text-ok"
                       : line.kind === "error"
-                        ? "text-rose-300"
+                        ? "text-danger"
                         : line.kind === "removed"
-                          ? "text-amber-200"
-                          : "text-[#9393a0]"
+                          ? "text-warn"
+                          : "text-dim"
                   }`}
                 >
                   {line.kind === "ok" ? "✓" : line.kind === "skip" ? "·" : "✗"} {line.text}

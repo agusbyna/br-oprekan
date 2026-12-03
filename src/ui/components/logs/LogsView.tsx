@@ -6,10 +6,10 @@ const LINE_CHOICES = [100, 200, 500, 1000];
 const POLL_MS = 2000;
 
 function lineClass(line: string): string {
-  if (line.startsWith("✗")) return "text-rose-300";
-  if (line.startsWith("⚠")) return "text-amber-200";
-  if (line.startsWith("·")) return "text-[#71717a]";
-  return "text-[#d4d4d8]";
+  if (line.startsWith("✗")) return "text-danger";
+  if (line.startsWith("⚠")) return "text-warn";
+  if (line.startsWith("·")) return "text-dim";
+  return "text-ink-2";
 }
 
 export function LogsView({ active }: { active: boolean }) {
@@ -64,15 +64,15 @@ export function LogsView({ active }: { active: boolean }) {
   }
 
   return (
-    <div className="flex-1 min-h-0 rounded-xl border border-[#1c1f2b] bg-[#10121a] p-3.5 sm:p-4 shadow-xs flex flex-col space-y-3">
+    <div className="flex-1 min-h-0 rounded-xl border border-line bg-surface p-3.5 sm:p-4 shadow-xs flex flex-col space-y-3">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
         <div className="space-y-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">Daemon log</h2>
+            <h2 className="text-base sm:text-lg font-bold text-ink tracking-tight">Daemon log</h2>
           </div>
-          <p className="text-xs text-[#9393a0] break-all">
+          <p className="text-xs text-dim break-all">
             Same output as <code className="font-mono">bansos logs</code>
-            {path && <> · <code className="font-mono text-[#a1a1aa]">{path}</code></>}
+            {path && <> · <code className="font-mono text-muted">{path}</code></>}
           </p>
         </div>
 
@@ -83,13 +83,13 @@ export function LogsView({ active }: { active: boolean }) {
             placeholder="Filter, e.g. rejected"
             aria-label="Filter log lines"
             onInput={(e) => setFilter((e.target as HTMLInputElement).value)}
-            className="min-h-9 w-full sm:w-48 bg-[#0c0e14] border border-[#1c1f2b] rounded-md px-3 text-xs text-white placeholder:text-[#5f5f6b]"
+            className="min-h-9 w-full sm:w-48 bg-inset border border-line rounded-md px-3 text-xs text-ink placeholder:text-dim"
           />
           <select
             value={count}
             aria-label="Number of lines"
             onChange={(e) => setCount(Number((e.target as HTMLSelectElement).value))}
-            className="min-h-9 bg-[#0c0e14] border border-[#1c1f2b] rounded-md px-2 text-xs text-white cursor-pointer"
+            className="min-h-9 bg-inset border border-line rounded-md px-2 text-xs text-ink cursor-pointer"
           >
             {LINE_CHOICES.map((n) => (
               <option key={n} value={n}>Last {n} lines</option>
@@ -99,7 +99,7 @@ export function LogsView({ active }: { active: boolean }) {
             type="button"
             onClick={() => setFollowing(!following)}
             aria-pressed={following}
-            className="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-md bg-[#131620] hover:bg-[#1a1e2b] border border-[#1c1f2b] text-xs font-medium text-[#d4d4d8] hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-md bg-surface-2 hover:bg-surface-3 border border-line text-xs font-medium text-ink-2 hover:text-ink cursor-pointer"
           >
             {following ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
             <span>{following ? "Pause" : "Follow"}</span>
@@ -108,15 +108,15 @@ export function LogsView({ active }: { active: boolean }) {
             type="button"
             onClick={() => void copy()}
             disabled={shown.length === 0}
-            className="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-md bg-[#131620] hover:bg-[#1a1e2b] border border-[#1c1f2b] text-xs font-medium text-[#d4d4d8] hover:text-white cursor-pointer disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-md bg-surface-2 hover:bg-surface-3 border border-line text-xs font-medium text-ink-2 hover:text-ink cursor-pointer disabled:opacity-40"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-ok" /> : <Copy className="h-3.5 w-3.5" />}
             <span>{copied ? "Copied" : "Copy"}</span>
           </button>
         </div>
       </div>
 
-      {error && <p className="text-xs text-rose-300">{error}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
 
       <pre
         ref={box}
@@ -124,12 +124,12 @@ export function LogsView({ active }: { active: boolean }) {
           const el = e.currentTarget as HTMLPreElement;
           stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
         }}
-        className="flex-1 min-h-0 overflow-auto rounded-lg bg-[#0c0e14] border border-[#1c1f2b] p-3 text-[11.5px] leading-relaxed font-mono whitespace-pre-wrap break-all"
+        className="flex-1 min-h-0 overflow-auto rounded-lg bg-inset border border-line p-3 text-[11.5px] leading-relaxed font-mono whitespace-pre-wrap break-all"
       >
         {!loaded ? (
-          <span className="inline-flex items-center gap-2 text-[#a1a1aa]"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading</span>
+          <span className="inline-flex items-center gap-2 text-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading</span>
         ) : shown.length === 0 ? (
-          <span className="text-[#a1a1aa]">{needle ? "No lines match the filter." : "The daemon log is empty. Streaming logs will appear as requests arrive."}</span>
+          <span className="text-muted">{needle ? "No lines match the filter." : "The daemon log is empty. Streaming logs will appear as requests arrive."}</span>
         ) : (
           shown.map((line, i) => (
             <div key={i} className={lineClass(line)}>{line || " "}</div>

@@ -18,7 +18,7 @@ function getSortIcon(currentField: string, activeField: string, asc: boolean) {
   if (currentField !== activeField) {
     return <ArrowUpDown className="h-3 w-3 opacity-40 group-hover:opacity-100 transition-opacity" />;
   }
-  return asc ? <ArrowUp className="h-3 w-3 text-[#3b82f6]" /> : <ArrowDown className="h-3 w-3 text-[#3b82f6]" />;
+  return asc ? <ArrowUp className="h-3 w-3 text-accent-2" /> : <ArrowDown className="h-3 w-3 text-accent-2" />;
 }
 
 export interface ModelCatalogProps {
@@ -241,10 +241,10 @@ export function ModelCatalog({
         onRefreshCatalog={onRefreshCatalog}
       />
       {selectedProvider.toLowerCase() === "zen" && (
-        <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-lg border border-blue-500/20 bg-blue-500/5 text-xs text-[#a1a1aa]">
-          <Info className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-lg border border-info-line bg-info-soft text-xs text-muted">
+          <Info className="h-4 w-4 text-info shrink-0 mt-0.5" />
           <div className="space-y-0.5">
-            <div className="font-medium text-blue-300">OpenCode Zen Requirement</div>
+            <div className="font-medium text-info">OpenCode Zen Requirement</div>
             <div>
               Zen free-tier models verify Cloudflare JA4 TLS fingerprints and session affinity. Make sure OpenCode CLI (or Bun runtime) is installed. The router auto-starts OpenCode service in background if installed, and automatically fails over to Kilo/LLM7/OVH when Zen is unreachable.
             </div>
@@ -276,7 +276,7 @@ export function ModelCatalog({
       />
 
       {/* Model listing: Mobile cards (< md) vs Desktop table (>= md) */}
-      <div className="rounded-lg border border-[#1c1f2b] bg-[#10121a] overflow-hidden shadow-xs">
+      <div className="rounded-lg border border-line bg-surface overflow-hidden shadow-xs">
         {/* Mobile View: Cards Grid */}
         <div className="block md:hidden p-2.5 sm:p-3">
           {renderMobileCards()}
@@ -285,12 +285,12 @@ export function ModelCatalog({
         {/* Desktop View: Table */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm border-collapse">
-            <thead className="bg-[#0c0e14] border-b border-[#1c1f2b] text-[11px] sm:text-xs font-mono text-[#94a3b8] select-none">
+            <thead className="bg-inset border-b border-line text-[11px] sm:text-xs font-mono text-dim select-none">
               <tr>
                 {/* Model column */}
                 <th
                   onClick={() => handleSort("model")}
-                  className="py-3 px-3 sm:px-4 hover:text-white transition cursor-pointer group"
+                  className="py-3 px-3 sm:px-4 hover:text-ink transition cursor-pointer group"
                 >
                   <div className="flex items-center gap-1.5">
                     <span>Model & Provider</span>
@@ -301,7 +301,7 @@ export function ModelCatalog({
                 {/* Capabilities column */}
                 <th
                   onClick={() => handleSort("reasoning")}
-                  className="py-3 px-3 sm:px-4 hover:text-white transition cursor-pointer group"
+                  className="py-3 px-3 sm:px-4 hover:text-ink transition cursor-pointer group"
                   title="Sort by reasoning capability"
                 >
                   <div className="flex items-center gap-1.5">
@@ -313,7 +313,7 @@ export function ModelCatalog({
                 {/* Context column */}
                 <th
                   onClick={() => handleSort("context")}
-                  className="py-3 px-3 sm:px-4 hover:text-white transition cursor-pointer group"
+                  className="py-3 px-3 sm:px-4 hover:text-ink transition cursor-pointer group"
                   title="Sort by context limit"
                 >
                   <div className="flex items-center gap-1.5">
@@ -325,7 +325,7 @@ export function ModelCatalog({
                 {/* Max Output column */}
                 <th
                   onClick={() => handleSort("maxOutput")}
-                  className="py-3 px-3 sm:px-4 hover:text-white transition cursor-pointer group"
+                  className="py-3 px-3 sm:px-4 hover:text-ink transition cursor-pointer group"
                   title="Sort by max generation output"
                 >
                   <div className="flex items-center gap-1.5">
@@ -337,7 +337,7 @@ export function ModelCatalog({
                 {/* Health / Latency column */}
                 <th
                   onClick={() => handleSort("latency")}
-                  className="py-3 px-3 sm:px-4 hover:text-white transition cursor-pointer group"
+                  className="py-3 px-3 sm:px-4 hover:text-ink transition cursor-pointer group"
                   title="Sort by live latency"
                 >
                   <div className="flex items-center gap-1.5">
@@ -349,7 +349,7 @@ export function ModelCatalog({
                 <th className="py-3 px-3 sm:px-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#171a24] text-xs">
+            <tbody className="divide-y divide-line-strong text-xs">
               {renderTableBody()}
             </tbody>
           </table>

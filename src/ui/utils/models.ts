@@ -36,16 +36,16 @@ export function getProviderBadgeColor(provider: string): string {
   switch (provider.toLowerCase()) {
     case "opencode":
     case "zen":
-      return "bg-blue-950/60 text-blue-300 border-blue-800/40";
+      return "bg-info-soft text-info border-info-line";
     case "kilo":
     case "kilocode":
-      return "bg-indigo-950/60 text-indigo-300 border-indigo-800/40";
+      return "bg-violet-soft text-violet border-violet-line";
     case "llm7":
-      return "bg-teal-950/60 text-teal-300 border-teal-800/40";
+      return "bg-ok-soft text-ok border-ok-line";
     case "ovh":
-      return "bg-amber-950/50 text-amber-300/90 border-amber-800/40";
+      return "bg-warn-soft text-warn/90 border-warn-line";
     default:
-      return "bg-slate-900/60 text-slate-300 border-slate-800/40";
+      return "bg-neutral-soft text-neutral border-neutral-line";
   }
 }
 

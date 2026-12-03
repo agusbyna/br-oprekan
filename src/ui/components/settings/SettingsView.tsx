@@ -63,12 +63,12 @@ function Segmented<T extends string>({
             onClick={() => onChange(o.value)}
             className={`text-left rounded-lg border px-3 py-2.5 transition cursor-pointer min-h-11 ${
               selected
-                ? "border-[#2563eb] bg-[#2563eb]/15"
-                : "border-[#1c1f2b] bg-[#0c0e14] hover:border-[#2b334a]"
+                ? "border-accent bg-accent-soft"
+                : "border-line bg-inset hover:border-line-hover"
             }`}
           >
-            <span className={`block text-xs font-semibold ${selected ? "text-white" : "text-[#d4d4d8]"}`}>{o.title}</span>
-            <span className="block text-[11px] text-[#9393a0] mt-0.5">{o.detail}</span>
+            <span className={`block text-xs font-semibold ${selected ? "text-selected-ink" : "text-ink-2"}`}>{o.title}</span>
+            <span className="block text-[11px] text-dim mt-0.5">{o.detail}</span>
           </button>
         );
       })}
@@ -79,9 +79,9 @@ function Segmented<T extends string>({
 function Field({ label, hint, children }: { label: string; hint?: ComponentChildren; children: ComponentChildren }) {
   return (
     <div className="space-y-1.5">
-      <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#8b8b96]">{label}</span>
+      <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-dim">{label}</span>
       {children}
-      {hint && <p className="text-[11px] text-[#71717a]">{hint}</p>}
+      {hint && <p className="text-[11px] text-dim">{hint}</p>}
     </div>
   );
 }
@@ -124,9 +124,9 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
 
   if (loadError && !config) {
     return (
-      <div className="rounded-xl border border-rose-800/40 bg-rose-950/40 p-4 text-xs text-rose-300 flex items-center justify-between gap-3">
+      <div className="rounded-xl border border-danger-line bg-danger-soft p-4 text-xs text-danger flex items-center justify-between gap-3">
         <span>{loadError}</span>
-        <button type="button" onClick={() => void load()} className="px-3 py-1.5 rounded-md bg-[#202026] border border-[#2e2e38] text-white cursor-pointer">
+        <button type="button" onClick={() => void load()} className="px-3 py-1.5 rounded-md bg-surface-4 border border-line-strong text-ink cursor-pointer">
           Retry
         </button>
       </div>
@@ -135,7 +135,7 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
 
   if (!config || !draft) {
     return (
-      <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-6 flex items-center gap-2 text-xs text-[#9393a0]">
+      <div className="rounded-xl border border-line bg-surface p-6 flex items-center gap-2 text-xs text-dim">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading settings
       </div>
     );
@@ -219,14 +219,14 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">Settings</h2>
+              <h2 className="text-base sm:text-lg font-bold text-ink tracking-tight">Settings</h2>
             </div>
-            <p className="text-xs text-[#9393a0] break-all">
-              Saved to <code className="font-mono text-[#d4d4d8]">{config.path}</code>
+            <p className="text-xs text-dim break-all">
+              Saved to <code className="font-mono text-ink-2">{config.path}</code>
             </p>
           </div>
 
@@ -234,18 +234,18 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
             <div className="flex items-center gap-2 shrink-0 self-stretch sm:self-auto">
               {confirmRestart ? (
                 <>
-                  <span className="text-[11px] text-[#9393a0] hidden sm:inline">Requests in progress will be cut off.</span>
+                  <span className="text-[11px] text-dim hidden sm:inline">Requests in progress will be cut off.</span>
                   <button
                     type="button"
                     onClick={() => setConfirmRestart(false)}
-                    className="px-3 py-2 rounded-md bg-[#202026] border border-[#2e2e38] text-xs text-[#d4d4d8] hover:text-white cursor-pointer min-h-9"
+                    className="px-3 py-2 rounded-md bg-surface-4 border border-line-strong text-xs text-ink-2 hover:text-ink cursor-pointer min-h-9"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleRestart()}
-                    className="px-3 py-2 rounded-md bg-amber-700 hover:bg-amber-800 text-xs font-semibold text-white cursor-pointer min-h-9"
+                    className="px-3 py-2 rounded-md bg-amber-700 hover:bg-amber-800 text-xs font-semibold text-on-accent cursor-pointer min-h-9"
                   >
                     Restart now
                   </button>
@@ -255,7 +255,7 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
                   type="button"
                   onClick={() => setConfirmRestart(true)}
                   disabled={restarting}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-[#202026] hover:bg-[#282832] border border-[#2e2e38] text-xs font-medium text-[#d4d4d8] hover:text-white cursor-pointer disabled:opacity-50 min-h-9"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-surface-4 hover:bg-surface-5 border border-line-strong text-xs font-medium text-ink-2 hover:text-ink cursor-pointer disabled:opacity-50 min-h-9"
                 >
                   {restarting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCw className="h-3.5 w-3.5" />}
                   <span>{restarting ? "Restarting..." : "Restart bansos"}</span>
@@ -266,14 +266,14 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
         </div>
 
         {config.warnings.map((w) => (
-          <div key={w} className="p-3 rounded-lg border border-rose-800/40 bg-rose-950/40 text-xs text-rose-300 flex gap-2">
+          <div key={w} className="p-3 rounded-lg border border-danger-line bg-danger-soft text-xs text-danger flex gap-2">
             <TriangleAlert className="h-4 w-4 shrink-0" />
             <span className="break-all">{w}</span>
           </div>
         ))}
 
         {pending && !dirty && (
-          <div className="p-3 rounded-lg border border-amber-800/40 bg-amber-950/30 text-xs text-amber-200 flex gap-2">
+          <div className="p-3 rounded-lg border border-warn-line bg-warn-soft text-xs text-warn flex gap-2">
             <Info className="h-4 w-4 shrink-0" />
             <span>
               Saved changes to {pending} take effect after a restart.
@@ -297,10 +297,10 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
         )}
       </div>
 
-      <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-4 sm:p-5 shadow-xs space-y-4">
-        <div className="border-b border-[#1c1f2b] pb-3">
-          <span className="text-xs font-bold text-white tracking-tight uppercase">Security</span>
-          <p className="text-[11px] text-[#71717a]">Applies as soon as you save. No restart needed.</p>
+      <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="border-b border-line pb-3">
+          <span className="text-xs font-bold text-ink tracking-tight uppercase">Security</span>
+          <p className="text-[11px] text-dim">Applies as soon as you save. No restart needed.</p>
         </div>
 
         <Field label="Mode">
@@ -316,10 +316,10 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
         </Field>
 
         {security.mode === "normal" ? (
-          <div className="flex items-center justify-between gap-4 rounded-lg border border-[#1c1f2b] bg-[#0c0e14] px-3 py-2.5">
+          <div className="flex items-center justify-between gap-4 rounded-lg border border-line bg-inset px-3 py-2.5">
             <span id="failover-label">
-              <span className="block text-xs font-semibold text-white">Cross-provider failover</span>
-              <span className="block text-[11px] text-[#9393a0] mt-0.5">
+              <span className="block text-xs font-semibold text-ink">Cross-provider failover</span>
+              <span className="block text-[11px] text-dim mt-0.5">
                 When a model answers 429 or 5xx, retry on a similar model from another provider. Your prompt then reaches that provider too.
               </span>
             </span>
@@ -330,7 +330,7 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
               aria-labelledby="failover-label"
               onClick={() => setSecurity({ allowCrossProviderFailover: !security.allowCrossProviderFailover })}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
-                security.allowCrossProviderFailover ? "bg-emerald-500" : "bg-[#282832]"
+                security.allowCrossProviderFailover ? "bg-emerald-500" : "bg-surface-5"
               }`}
             >
               <span
@@ -357,7 +357,7 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
             <Field
               label="Allowed providers"
               hint={security.allowedUpstreams.length === 0
-                ? <span className="text-rose-300">No provider is allowed, so every request will be refused.</span>
+                ? <span className="text-danger">No provider is allowed, so every request will be refused.</span>
                 : "Models from other providers are hidden from your coding agents and refused."}
             >
               <div className="flex flex-wrap gap-2">
@@ -377,15 +377,15 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
                         })
                       }
                       className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-mono cursor-pointer min-h-10 ${
-                        on ? "border-[#2563eb] bg-[#2563eb]/15 text-white" : "border-[#1c1f2b] bg-[#0c0e14] text-[#9393a0] hover:border-[#2b334a]"
+                        on ? "border-accent bg-accent-soft text-selected-ink" : "border-line bg-inset text-dim hover:border-line-hover"
                       }`}
                     >
                       <span
                         className={`inline-flex h-4 w-4 items-center justify-center rounded border ${
-                          on ? "bg-[#2563eb] border-[#2563eb]" : "border-[#71717a]"
+                          on ? "bg-accent border-accent" : "border-line-hover"
                         }`}
                       >
-                        {on && <Check className="h-3 w-3 text-white" />}
+                        {on && <Check className="h-3 w-3 text-on-accent" />}
                       </span>
                       {id}
                     </button>
@@ -397,10 +397,10 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
         )}
       </div>
 
-      <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-4 sm:p-5 shadow-xs space-y-4">
-        <div className="border-b border-[#1c1f2b] pb-3">
-          <span className="text-xs font-bold text-white tracking-tight uppercase">Daemon</span>
-          <p className="text-[11px] text-[#71717a]">These apply after a restart.</p>
+      <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="border-b border-line pb-3">
+          <span className="text-xs font-bold text-ink tracking-tight uppercase">Daemon</span>
+          <p className="text-[11px] text-dim">These apply after a restart.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -408,7 +408,7 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
             <select
               value={draft.refreshIntervalMs}
               onChange={(e) => setDraft({ ...draft, refreshIntervalMs: Number((e.target as HTMLSelectElement).value) })}
-            className="w-full min-h-10.5 bg-[#0c0e14] border border-[#1c1f2b] rounded-lg px-3 text-xs text-white cursor-pointer focus:outline-none focus:border-[#2563eb]"
+            className="w-full min-h-10.5 bg-inset border border-line rounded-lg px-3 text-xs text-ink cursor-pointer focus:outline-none focus:border-accent"
             >
               {refreshChoices.map((c) => (
                 <option key={c.value} value={c.value}>{c.label}</option>
@@ -418,7 +418,7 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
 
           <Field
             label="Port"
-            hint={config.flags.port ? "Set by the --port flag; the saved value is ignored." : !portValid ? <span className="text-rose-300">Use a number from 1 to 65535.</span> : undefined}
+            hint={config.flags.port ? "Set by the --port flag; the saved value is ignored." : !portValid ? <span className="text-danger">Use a number from 1 to 65535.</span> : undefined}
           >
             <input
               type="number"
@@ -427,7 +427,7 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
               value={Number.isNaN(draft.port) ? "" : draft.port}
               disabled={config.flags.port}
               onInput={(e) => setDraft({ ...draft, port: Number((e.target as HTMLInputElement).value) })}
-              className="w-full min-h-10.5 bg-[#0c0e14] border border-[#1c1f2b] rounded-lg px-3 text-xs font-mono text-white disabled:opacity-50 focus:outline-none focus:border-[#2563eb]"
+              className="w-full min-h-10.5 bg-inset border border-line rounded-lg px-3 text-xs font-mono text-ink disabled:opacity-50 focus:outline-none focus:border-accent"
             />
           </Field>
 
@@ -436,7 +436,7 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
             hint={config.flags.bind
               ? "Set by the --bind flag; the saved value is ignored."
               : !isLoopback(draft.bind.trim())
-                ? <span className="text-amber-300">Other devices on your network will be able to reach bansos.</span>
+                ? <span className="text-warn">Other devices on your network will be able to reach bansos.</span>
                 : "127.0.0.1 keeps bansos reachable from this machine only."}
           >
             <input
@@ -445,14 +445,14 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
               disabled={config.flags.bind}
               spellcheck={false}
               onInput={(e) => setDraft({ ...draft, bind: (e.target as HTMLInputElement).value })}
-              className="w-full min-h-10.5 bg-[#0c0e14] border border-[#1c1f2b] rounded-lg px-3 text-xs font-mono text-white disabled:opacity-50 focus:outline-none focus:border-[#2563eb]"
+              className="w-full min-h-10.5 bg-inset border border-line rounded-lg px-3 text-xs font-mono text-ink disabled:opacity-50 focus:outline-none focus:border-accent"
             />
           </Field>
 
           <Field
             label="Request body cap"
             hint={!bodyCapValid
-              ? <span className="text-rose-300">Use 1 to 256 MB.</span>
+              ? <span className="text-danger">Use 1 to 256 MB.</span>
               : "Limit in MB; raise it for base64 screenshots and PDFs."}
           >
             <input
@@ -462,7 +462,7 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
               step={1}
               value={Number.isNaN(bodyCapMb) ? "" : bodyCapMb}
               onInput={(e) => setDraft({ ...draft, maxBodyBytes: Math.round(Number((e.target as HTMLInputElement).value) * MB) })}
-              className="w-full min-h-10.5 bg-[#0c0e14] border border-[#1c1f2b] rounded-lg px-3 text-xs font-mono text-white focus:outline-none focus:border-[#2563eb]"
+              className="w-full min-h-10.5 bg-inset border border-line rounded-lg px-3 text-xs font-mono text-ink focus:outline-none focus:border-accent"
             />
           </Field>
         </div>
@@ -474,13 +474,13 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
 
       <HealthCard active={active} />
 
-      <div className="sticky bottom-[5.5rem] md:bottom-0 z-10 mt-[5.5rem] md:mt-0 flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2 rounded-xl border border-[#1c1f2b] bg-[#10121a] p-3 shadow-lg">
-        {dirty && <span className="text-[11px] text-[#9393a0] sm:mr-auto">You have unsaved changes.</span>}
+      <div className="sticky bottom-[5.5rem] md:bottom-0 z-10 mt-[5.5rem] md:mt-0 flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2 rounded-xl border border-line bg-surface p-3 shadow-lg">
+        {dirty && <span className="text-[11px] text-dim sm:mr-auto">You have unsaved changes.</span>}
         <button
           type="button"
           onClick={() => setDraft(config.saved)}
           disabled={!dirty || saving}
-          className="px-4 py-2 rounded-md bg-[#202026] border border-[#2e2e38] text-xs font-medium text-[#d4d4d8] hover:text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed min-h-10"
+          className="px-4 py-2 rounded-md bg-surface-4 border border-line-strong text-xs font-medium text-ink-2 hover:text-ink cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed min-h-10"
         >
           Discard
         </button>
@@ -488,7 +488,7 @@ export function SettingsView({ active, onApplied }: SettingsViewProps) {
           type="button"
           onClick={() => void handleSave()}
           disabled={!dirty || saving || !portValid}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-[#2b64e0] hover:bg-[#3a72ec] text-xs font-semibold text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed min-h-10"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-accent-strong hover:bg-accent-strong-hover text-xs font-semibold text-on-accent cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed min-h-10"
         >
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
           <span>{saving ? "Saving..." : "Save changes"}</span>

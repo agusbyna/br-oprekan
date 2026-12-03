@@ -133,13 +133,13 @@ export function Playground({ models, daemonPort }: PlaygroundProps) {
   return (
     <div className="flex-1 min-h-0 flex flex-col space-y-3">
       {/* Header */}
-      <div className="shrink-0 rounded-xl border border-[#1c1f2b] bg-[#10121a] p-3 sm:p-4 shadow-xs">
+      <div className="shrink-0 rounded-xl border border-line bg-surface p-3 sm:p-4 shadow-xs">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4">
           <div className="space-y-1">
-            <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+            <h2 className="text-base sm:text-lg font-bold text-ink tracking-tight">
               Model Playground
             </h2>
-            <p className="text-xs text-[#9393a0]">
+            <p className="text-xs text-dim">
               Chat with models, experiment with prompts, and inspect live responses.
             </p>
           </div>
@@ -149,7 +149,7 @@ export function Playground({ models, daemonPort }: PlaygroundProps) {
               <button
                 type="button"
                 onClick={() => exportChatToFile(messages, "markdown", selectedModel, selectedProtocol)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#202028] hover:bg-[#282834] border border-[#2c2c36] text-xs font-medium text-[#d4d4d8] hover:text-white transition cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-4 hover:bg-surface-5 border border-line-strong text-xs font-medium text-ink-2 hover:text-ink transition cursor-pointer shrink-0"
                 title="Export conversation as Markdown"
               >
                 <Download className="h-3.5 w-3.5 shrink-0" />
@@ -161,8 +161,8 @@ export function Playground({ models, daemonPort }: PlaygroundProps) {
               onClick={() => setShowSettings(!showSettings)}
               className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs font-medium transition cursor-pointer shrink-0 ${
                 showSettings
-                  ? "bg-[#2b64e0]/15 text-[#60a5fa] border-[#2b64e0]/40"
-                  : "bg-[#202028] text-[#d4d4d8] border-[#2c2c36] hover:text-white"
+                  ? "bg-accent-soft text-accent-3 border-accent-line"
+                  : "bg-surface-4 text-ink-2 border-line-strong hover:text-ink"
               }`}
             >
               <Sliders className="h-3.5 w-3.5 shrink-0" />
@@ -171,7 +171,7 @@ export function Playground({ models, daemonPort }: PlaygroundProps) {
             <button
               type="button"
               onClick={handleClearChat}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#202028] hover:bg-[#282834] active:bg-[#1a1a20] border border-[#2c2c36] text-xs font-medium text-[#d4d4d8] hover:text-white transition cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-surface-4 hover:bg-surface-5 active:bg-surface-4 border border-line-strong text-xs font-medium text-ink-2 hover:text-ink transition cursor-pointer shrink-0"
               title="Clear all messages and start a new conversation"
             >
               <Trash2 className="h-3.5 w-3.5 shrink-0" />
@@ -223,24 +223,24 @@ export function Playground({ models, daemonPort }: PlaygroundProps) {
         />
 
         {/* Right Side: Chat & Streaming */}
-        <div className={`flex flex-col min-h-0 ${isFullscreen ? "fixed inset-0 z-50 p-3 sm:p-6 bg-[#08090d]/95 backdrop-blur-md" : "lg:col-span-8 h-full"}`}>
-          <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] overflow-hidden shadow-xs flex flex-col flex-1 min-h-0">
+        <div className={`flex flex-col min-h-0 ${isFullscreen ? "fixed inset-0 z-50 p-3 sm:p-6 bg-page-deep/95 backdrop-blur-md" : "lg:col-span-8 h-full"}`}>
+          <div className="rounded-xl border border-line bg-surface overflow-hidden shadow-xs flex flex-col flex-1 min-h-0">
             {/* Tabs & view toggle */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 sm:px-4 py-2 sm:py-3 border-b border-[#1c1f2b] bg-[#0c0e14] shrink-0">
-              <div className="flex items-center gap-1 bg-[#131620] p-0.5 sm:p-1 rounded-lg border border-[#1e2330]">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 sm:px-4 py-2 sm:py-3 border-b border-line bg-inset shrink-0">
+              <div className="flex items-center gap-1 bg-surface-2 p-0.5 sm:p-1 rounded-lg border border-line-strong">
                 <button
                   type="button"
                   onClick={() => setActiveViewTab("rendered")}
                   className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded text-[11px] sm:text-xs font-medium transition cursor-pointer ${
                     activeViewTab === "rendered"
-                      ? "bg-[#2563eb] text-white shadow-xs"
-                      : "text-[#9393a0] hover:text-white"
+                      ? "bg-accent text-on-accent shadow-xs"
+                      : "text-dim hover:text-ink"
                   }`}
                 >
                   <MessageSquare className="h-3.5 w-3.5 shrink-0" />
                   <span>Conversation</span>
                   {messages.length > 0 && (
-                    <span className="text-[10px] px-1 rounded bg-[#162038] font-mono text-[#60a5fa]">
+                    <span className="text-[10px] px-1 rounded bg-accent-soft font-mono text-accent-3">
                       {messages.length}
                     </span>
                   )}
@@ -250,14 +250,14 @@ export function Playground({ models, daemonPort }: PlaygroundProps) {
                   onClick={() => setActiveViewTab("raw")}
                   className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded text-[11px] sm:text-xs font-medium transition cursor-pointer ${
                     activeViewTab === "raw"
-                      ? "bg-[#2563eb] text-white shadow-xs"
-                      : "text-[#9393a0] hover:text-white"
+                      ? "bg-accent text-on-accent shadow-xs"
+                      : "text-dim hover:text-ink"
                   }`}
                 >
                   <Code2 className="h-3.5 w-3.5 shrink-0" />
                   <span>Raw SSE / JSON</span>
                   {rawChunks.length > 0 && (
-                    <span className="text-[10px] px-1 rounded bg-[#1c1f2b] font-mono text-[#a1a1aa]">
+                    <span className="text-[10px] px-1 rounded bg-surface-4 font-mono text-muted">
                       {rawChunks.length}
                     </span>
                   )}
@@ -269,12 +269,12 @@ export function Playground({ models, daemonPort }: PlaygroundProps) {
                   <button
                     type="button"
                     onClick={() => handleCopyRaw(rawChunks.join("\n\n"))}
-                    className="inline-flex items-center gap-1 text-[11px] sm:text-xs text-[#a1a1aa] hover:text-white px-2 py-1 rounded bg-[#1c1c22] border border-[#282832] transition cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 text-[11px] sm:text-xs text-muted hover:text-ink px-2 py-1 rounded bg-surface-4 border border-line-strong transition cursor-pointer shrink-0"
                   >
                     {copiedRaw ? (
                       <>
-                        <Check className="h-3 w-3 text-emerald-400 shrink-0" />
-                        <span className="text-emerald-400">Copied</span>
+                        <Check className="h-3 w-3 text-ok shrink-0" />
+                        <span className="text-ok">Copied</span>
                       </>
                     ) : (
                       <>
@@ -288,7 +288,7 @@ export function Playground({ models, daemonPort }: PlaygroundProps) {
                 <button
                   type="button"
                   onClick={() => setIsFullscreen(!isFullscreen)}
-                  className="inline-flex items-center gap-1 text-[11px] sm:text-xs text-[#a1a1aa] hover:text-white px-2 py-1 rounded bg-[#131620] hover:bg-[#1a1e2b] border border-[#1c1f2b] transition cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 text-[11px] sm:text-xs text-muted hover:text-ink px-2 py-1 rounded bg-surface-2 hover:bg-surface-3 border border-line transition cursor-pointer shrink-0"
                   title={isFullscreen ? "Exit Fullscreen" : "Fullscreen Chat"}
                   aria-label={isFullscreen ? "Exit Fullscreen" : "Fullscreen Chat"}
                 >

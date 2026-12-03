@@ -34,15 +34,15 @@ export function AgentModelSelector({
         className="fixed inset-0 z-20 cursor-default bg-transparent border-0"
         onClick={onClose}
       />
-      <div className="absolute left-0 right-0 top-full mt-1.5 rounded-xl bg-[#10121a] border border-[#1c1f2b] shadow-2xl p-2 z-30 space-y-2 max-h-72 flex flex-col">
+      <div className="absolute left-0 right-0 top-full mt-1.5 rounded-xl bg-surface border border-line shadow-2xl p-2 z-30 space-y-2 max-h-72 flex flex-col">
         <div className="relative shrink-0">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#71717a]" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-dim" />
           <input
             type="text"
             value={searchQuery}
             onInput={(e) => onSearchChange((e.target as HTMLInputElement).value)}
             placeholder="Search model..."
-            className="w-full pl-8 pr-3 py-1.5 bg-[#0c0e14] border border-[#1c1f2b] rounded-lg text-xs text-white placeholder-[#71717a] focus:outline-none focus:border-[#2563eb]"
+            className="w-full pl-8 pr-3 py-1.5 bg-inset border border-line rounded-lg text-xs text-ink placeholder-hint focus:outline-none focus:border-accent"
           />
         </div>
 
@@ -56,27 +56,27 @@ export function AgentModelSelector({
             }}
             className={`w-full text-left px-2.5 py-2 rounded-lg text-xs transition cursor-pointer flex flex-col gap-0.5 ${
               !selectedModel
-                ? "bg-[#2b64e0]/20 text-[#60a5fa] font-semibold border border-[#2b64e0]/30"
-                : "text-[#d4d4d8] hover:bg-[#202028] hover:text-white"
+                ? "bg-accent-soft text-accent-3 font-semibold border border-accent-line"
+                : "text-ink-2 hover:bg-surface-4 hover:text-ink"
             }`}
           >
             <div className="flex items-center justify-between w-full">
               <span>Auto (catalog default)</span>
-              <span className="text-[10px] text-emerald-400 font-mono">Default</span>
+              <span className="text-[10px] text-ok font-mono">Default</span>
             </div>
-            <span className="text-[10px] text-[#9393a0] font-normal">
+            <span className="text-[10px] text-dim font-normal">
               Uses the catalog's default reasoning model, and follows it when the catalog changes.
             </span>
           </button>
 
           {groupedModels.length === 0 ? (
-            <div className="py-6 text-center text-xs text-[#71717a]">
+            <div className="py-6 text-center text-xs text-dim">
               No models matching "{searchQuery}"
             </div>
           ) : (
             groupedModels.map((group) => (
               <div key={group.provider} className="space-y-0.5">
-                <div className="px-2.5 pt-1.5 pb-0.5 flex items-center justify-between text-[10px] font-semibold tracking-wider uppercase text-[#8b8b96] select-none">
+                <div className="px-2.5 pt-1.5 pb-0.5 flex items-center justify-between text-[10px] font-semibold tracking-wider uppercase text-dim select-none">
                   <span className="flex items-center gap-1.5">
                     <span
                       className={`h-1.5 w-1.5 rounded-full shrink-0 ${getProviderDotColor(
@@ -85,7 +85,7 @@ export function AgentModelSelector({
                     />
                     <span>{group.label}</span>
                   </span>
-                  <span className="font-mono text-[9px] text-[#52525c]">
+                  <span className="font-mono text-[9px] text-dim">
                     {group.models.length}
                   </span>
                 </div>
@@ -99,13 +99,13 @@ export function AgentModelSelector({
                     }}
                     className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-mono transition cursor-pointer flex items-center justify-between ${
                       selectedModel === m.id
-                        ? "bg-[#2b64e0]/20 text-[#60a5fa] font-semibold"
-                        : "text-[#d4d4d8] hover:bg-[#202028] hover:text-white"
+                        ? "bg-accent-soft text-accent-3 font-semibold"
+                        : "text-ink-2 hover:bg-surface-4 hover:text-ink"
                     }`}
                   >
                     <span className="truncate">{m.id}</span>
                     {m.reasoning && (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-950/60 text-emerald-400 shrink-0 ml-2">
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-ok-soft text-ok shrink-0 ml-2">
                         Think
                       </span>
                     )}

@@ -396,11 +396,11 @@ export function LiveRouting({ events, inFlight, usage, loading, error }: LiveRou
       ? liveText
       : "No requests in this window yet. Send one through your harness.";
   return (
-    <section className="rounded-xl border border-[#1c1f2b] bg-[#10121a] shadow-xs overflow-hidden">
-      <div className="px-3 sm:px-4 py-3 border-b border-[#1c1f2b] flex items-start sm:items-center justify-between gap-3">
+    <section className="rounded-xl border border-line bg-surface shadow-xs overflow-hidden">
+      <div className="px-3 sm:px-4 py-3 border-b border-line flex items-start sm:items-center justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-xs font-semibold text-white">Live routing</h3>
-          <p className="text-[11px] text-[#8b8b96] mt-0.5">
+          <h3 className="text-xs font-semibold text-ink">Live routing</h3>
+          <p className="text-[11px] text-dim mt-0.5">
             One courier per request: harness to router to upstream, and back.
           </p>
         </div>
@@ -408,7 +408,7 @@ export function LiveRouting({ events, inFlight, usage, loading, error }: LiveRou
           type="button"
           onClick={replay}
           disabled={!lastEventRef.current}
-          className="flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-[#131620] border border-[#1c1f2b] text-[11px] text-[#d4d4d8] hover:text-white hover:border-[#2b334a] transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+          className="flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-surface-2 border border-line text-[11px] text-ink-2 hover:text-ink hover:border-line-hover transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <Play className="h-3 w-3" aria-hidden="true" />
           <span>Replay</span>
@@ -434,15 +434,15 @@ export function LiveRouting({ events, inFlight, usage, loading, error }: LiveRou
           <div className="flex justify-center sm:justify-start w-full sm:w-auto">
             <div
               data-node="harness"
-              className="rounded-2xl border border-[#1c1f2b] bg-[#10121a] p-3 sm:p-3.5 w-48 sm:w-36 min-h-24 sm:min-h-29 flex flex-col items-center justify-center text-center shadow-xs"
+              className="rounded-2xl border border-line bg-surface p-3 sm:p-3.5 w-48 sm:w-36 min-h-24 sm:min-h-29 flex flex-col items-center justify-center text-center shadow-xs"
             >
               <div className="mb-1 sm:mb-2">
                 <HarnessLogo name={activeHarness} className="h-7 w-7 sm:h-8 sm:w-8" />
               </div>
-              <span className="text-xs font-bold text-white font-mono truncate max-w-35 sm:max-w-none">
+              <span className="text-xs font-bold text-ink font-mono truncate max-w-35 sm:max-w-none">
                 {harnessDisplayName}
               </span>
-              <span className="text-[10px] text-[#8b8b96] font-mono truncate mt-0.5 sm:mt-1 max-w-35 sm:max-w-27.5" title={requestedModelLabel}>
+              <span className="text-[10px] text-dim font-mono truncate mt-0.5 sm:mt-1 max-w-35 sm:max-w-27.5" title={requestedModelLabel}>
                 {requestedModelLabel}
               </span>
             </div>
@@ -451,13 +451,13 @@ export function LiveRouting({ events, inFlight, usage, loading, error }: LiveRou
           <div className="flex justify-center w-full sm:w-auto">
             <div
               data-node="router"
-              className="rounded-2xl border border-[#2563eb]/40 bg-[#10121a] p-3 sm:p-3.5 w-52 sm:w-40 min-h-24 sm:min-h-29 flex flex-col items-center justify-center text-center shadow-[0_0_15px_rgba(37,99,235,0.08)]"
+              className="rounded-2xl border border-accent-line bg-surface p-3 sm:p-3.5 w-52 sm:w-40 min-h-24 sm:min-h-29 flex flex-col items-center justify-center text-center shadow-[0_0_15px_rgba(37,99,235,0.08)]"
             >
-              <img src="/favicon.png" alt="bansos-router" className="h-6 w-6 sm:h-7 sm:w-7 rounded-md border border-[#2e2e38] mb-1 sm:mb-2" />
-              <span className="text-xs font-bold text-white font-mono">bansos-router</span>
-              <span className="text-[10px] text-[#8b8b96] font-mono mt-0.5">127.0.0.1:17070</span>
+              <img src="/favicon.png" alt="bansos-router" className="h-6 w-6 sm:h-7 sm:w-7 rounded-md border border-line-strong mb-1 sm:mb-2" />
+              <span className="text-xs font-bold text-ink font-mono">bansos-router</span>
+              <span className="text-[10px] text-dim font-mono mt-0.5">127.0.0.1:17070</span>
               <span
-                className="text-[9px] px-2 py-0.5 mt-1 sm:mt-1.5 rounded-full bg-[#131620] border border-[#1e2330] text-[#a1a1aa] font-mono shadow-xs"
+                className="text-[9px] px-2 py-0.5 mt-1 sm:mt-1.5 rounded-full bg-surface-2 border border-line-strong text-muted font-mono shadow-xs"
                 title={usage ? formatExact(usage.totalRequests) : undefined}
               >
                 {usage ? `${formatCount(usage.totalRequests)} req` : "routing"}
@@ -467,9 +467,9 @@ export function LiveRouting({ events, inFlight, usage, loading, error }: LiveRou
 
           <div className="flex justify-end w-full sm:w-auto">
             <div className="flex flex-col gap-2 sm:gap-2.5 w-[calc(100%-48px)] sm:w-44 ml-auto sm:ml-0 shrink-0">
-              {loading && <div className="text-[11px] text-[#8b8b96] py-2">Loading routing state...</div>}
+              {loading && <div className="text-[11px] text-dim py-2">Loading routing state...</div>}
               {!loading && error && (
-                <div className="text-[11px] text-rose-400 py-2">Routing data unavailable. Retry with Refresh.</div>
+                <div className="text-[11px] text-danger py-2">Routing data unavailable. Retry with Refresh.</div>
               )}
               {!loading &&
                 !error &&
@@ -480,22 +480,22 @@ export function LiveRouting({ events, inFlight, usage, loading, error }: LiveRou
                       key={upstream.name}
                       data-upstream={upstream.name}
                       className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-1.5 transition-colors duration-150 ${
-                        isTarget ? "border-[#2563eb] bg-[#2563eb]/15 shadow-xs" : "border-[#1c1f2b] bg-[#0c0e14]"
+                        isTarget ? "border-accent bg-accent-soft shadow-xs" : "border-line bg-inset"
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <span
                           className={`h-2.5 w-2.5 rounded-full shrink-0 m-0.5 ${
                             isTarget
-                              ? "bg-white ring-2 ring-[#2563eb]"
-                              : "border border-[#64748b] bg-transparent"
+                              ? "bg-white ring-2 ring-accent"
+                              : "border border-line-strong bg-transparent"
                           }`}
                         />
-                        <span className="text-[11px] font-mono text-white truncate font-medium">
+                        <span className="text-[11px] font-mono text-ink truncate font-medium">
                           {upstream.name}
                         </span>
                       </div>
-                      <span className="text-[10px] font-mono text-[#8b8b96] shrink-0" title={formatExact(upstream.requests)}>
+                      <span className="text-[10px] font-mono text-dim shrink-0" title={formatExact(upstream.requests)}>
                         {formatCount(upstream.requests)} req
                       </span>
                     </div>
@@ -523,11 +523,11 @@ export function LiveRouting({ events, inFlight, usage, loading, error }: LiveRou
         </div>
       </div>
 
-      <div className="px-3 sm:px-4 py-2.5 border-t border-[#1c1f2b] text-[11px] text-[#a1a1aa] flex items-center justify-between gap-2">
+      <div className="px-3 sm:px-4 py-2.5 border-t border-line text-[11px] text-muted flex items-center justify-between gap-2">
         <span className="truncate" aria-live="polite">
           {footerText}
         </span>
-        {reducedMotion.current && <span className="text-[10px] text-[#8b8b96] shrink-0">motion off</span>}
+        {reducedMotion.current && <span className="text-[10px] text-dim shrink-0">motion off</span>}
       </div>
     </section>
   );

@@ -29,9 +29,9 @@ function CommandRow({ step, command }: { step: string; command: string }) {
 
   return (
     <div className="space-y-1">
-      <p className="text-[11px] text-[#a1a1aa]">{step}</p>
-      <div className="flex items-center gap-2 rounded-lg bg-[#0c0e14] border border-[#1c1f2b] pl-3 pr-1">
-        <code className="flex-1 min-w-0 font-mono text-xs text-[#e4e4e7] py-2 select-all">
+      <p className="text-[11px] text-muted">{step}</p>
+      <div className="flex items-center gap-2 rounded-lg bg-inset border border-line pl-3 pr-1">
+        <code className="flex-1 min-w-0 font-mono text-xs text-ink-2 py-2 select-all">
           {/* wrap only between words, so a flag like --bg never splits at its hyphen */}
           {command.split(" ").map((word, i) => (
             <span key={i} className="whitespace-nowrap">
@@ -44,9 +44,9 @@ function CommandRow({ step, command }: { step: string; command: string }) {
           type="button"
           onClick={copy}
           aria-label={`Copy ${command}`}
-          className="inline-flex items-center justify-center gap-1 rounded-md px-2 min-h-11 sm:min-h-8 text-[11px] font-medium text-[#d4d4d8] hover:text-white hover:bg-[#202028] cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-1 rounded-md px-2 min-h-11 sm:min-h-8 text-[11px] font-medium text-ink-2 hover:text-ink hover:bg-surface-4 cursor-pointer shrink-0"
         >
-          {state === "copied" ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+          {state === "copied" ? <Check className="h-3.5 w-3.5 text-ok" /> : <Copy className="h-3.5 w-3.5" />}
           <span aria-live="polite">{state === "copied" ? "Copied" : state === "failed" ? "Select it" : "Copy"}</span>
         </button>
       </div>
@@ -88,7 +88,7 @@ export function UpdateNotice({ current, latest }: UpdateNoticeProps) {
         onClick={() => setOpen((v) => !v)}
         className="group inline-flex items-center min-h-11 sm:min-h-0 cursor-pointer"
       >
-        <span className="text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 group-hover:bg-amber-500/20 font-medium whitespace-nowrap">
+        <span className="text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-warn-soft text-warn border border-warn-line group-hover:bg-warn-soft-hover font-medium whitespace-nowrap">
           <span className="sm:hidden">Update</span>
           <span className="hidden sm:inline">{latest} available</span>
         </span>
@@ -100,11 +100,11 @@ export function UpdateNotice({ current, latest }: UpdateNoticeProps) {
           id="update-panel"
           role="dialog"
           aria-label={`bansos-router ${latest} is available`}
-          className="fixed left-3 right-3 top-15 sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-2 sm:w-96 z-50 rounded-xl bg-[#10121a] border border-[#1c1f2b] shadow-2xl p-4 space-y-3"
+          className="fixed left-3 right-3 top-15 sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-2 sm:w-96 z-50 rounded-xl bg-surface border border-line shadow-2xl p-4 space-y-3"
         >
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-white">bansos-router {latest} is out</p>
-            <p className="text-xs text-[#a1a1aa]">
+            <p className="text-sm font-semibold text-ink">bansos-router {latest} is out</p>
+            <p className="text-xs text-muted">
               This daemon runs {current}. Install the update, then restart the daemon so it loads the new version.
             </p>
           </div>
@@ -114,7 +114,7 @@ export function UpdateNotice({ current, latest }: UpdateNoticeProps) {
             href={`https://github.com/ihsan-ramadhan/bansos-router/releases/tag/v${latest}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block text-xs text-[#7cb4fb] underline underline-offset-2 hover:text-[#a5ccfc]"
+            className="inline-block text-xs text-accent-3 underline underline-offset-2 hover:text-accent-3"
           >
             What's new in {latest}
           </a>

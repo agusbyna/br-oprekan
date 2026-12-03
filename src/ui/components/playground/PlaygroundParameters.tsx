@@ -29,11 +29,11 @@ export function PlaygroundParameters({
   const [effortDropdownOpen, setEffortDropdownOpen] = useState(false);
 
   return (
-    <div className="mt-4 pt-4 border-t border-[#1c1f2b] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 text-xs animate-in fade-in duration-150">
+    <div className="mt-4 pt-4 border-t border-line grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 text-xs animate-in fade-in duration-150">
       <div>
-        <div className="flex justify-between text-[#a1a1aa] mb-1.5">
+        <div className="flex justify-between text-muted mb-1.5">
           <span>Temperature</span>
-          <span className="font-mono text-white font-medium">{temperature.toFixed(2)}</span>
+          <span className="font-mono text-ink font-medium">{temperature.toFixed(2)}</span>
         </div>
         <div className="relative flex items-center h-6">
           <input
@@ -45,7 +45,7 @@ export function PlaygroundParameters({
             onInput={(e) => onTemperatureChange(Number.parseFloat((e.target as HTMLInputElement).value))}
             onChange={(e) => onTemperatureChange(Number.parseFloat((e.target as HTMLInputElement).value))}
             style={{
-              background: `linear-gradient(to right, #2b64e0 0%, #2b64e0 ${(temperature / 2) * 100}%, #202028 ${(temperature / 2) * 100}%, #202028 100%)`,
+              background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${(temperature / 2) * 100}%, var(--surface-4) ${(temperature / 2) * 100}%, var(--surface-4) 100%)`,
             }}
             className="w-full h-1.5 rounded-lg cursor-pointer"
           />
@@ -53,9 +53,9 @@ export function PlaygroundParameters({
       </div>
 
       <div>
-        <div className="flex justify-between text-[#a1a1aa] mb-1.5">
+        <div className="flex justify-between text-muted mb-1.5">
           <span>Max Output Tokens</span>
-          <span className="font-mono text-white font-medium">{maxTokens.toLocaleString()}</span>
+          <span className="font-mono text-ink font-medium">{maxTokens.toLocaleString()}</span>
         </div>
         <div className="relative flex items-center h-6">
           <input
@@ -67,7 +67,7 @@ export function PlaygroundParameters({
             onInput={(e) => onMaxTokensChange(Number.parseInt((e.target as HTMLInputElement).value, 10))}
             onChange={(e) => onMaxTokensChange(Number.parseInt((e.target as HTMLInputElement).value, 10))}
             style={{
-              background: `linear-gradient(to right, #2b64e0 0%, #2b64e0 ${((maxTokens - 256) / (16384 - 256)) * 100}%, #202028 ${((maxTokens - 256) / (16384 - 256)) * 100}%, #202028 100%)`,
+              background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${((maxTokens - 256) / (16384 - 256)) * 100}%, var(--surface-4) ${((maxTokens - 256) / (16384 - 256)) * 100}%, var(--surface-4) 100%)`,
             }}
             className="w-full h-1.5 rounded-lg cursor-pointer"
           />
@@ -75,14 +75,14 @@ export function PlaygroundParameters({
       </div>
 
       <div className="relative">
-        <div className="flex justify-between text-[#a1a1aa] mb-1.5">
+        <div className="flex justify-between text-muted mb-1.5">
           <span>Reasoning Effort</span>
-          <span className="font-mono text-white font-medium capitalize">{reasoningEffort}</span>
+          <span className="font-mono text-ink font-medium capitalize">{reasoningEffort}</span>
         </div>
         <button
           type="button"
           onClick={() => setEffortDropdownOpen(!effortDropdownOpen)}
-          className="w-full flex items-center justify-between px-2.5 py-1.5 bg-[#0c0e14] hover:bg-[#131620] border border-[#1c1f2b] hover:border-[#2b334a] rounded-lg text-xs font-mono text-white focus:outline-none focus:border-[#2563eb] transition cursor-pointer"
+          className="w-full flex items-center justify-between px-2.5 py-1.5 bg-inset hover:bg-surface-2 border border-line hover:border-line-hover rounded-lg text-xs font-mono text-ink focus:outline-none focus:border-accent transition cursor-pointer"
         >
           <span>
             {reasoningEffort === "auto" && "Auto (Default)"}
@@ -90,7 +90,7 @@ export function PlaygroundParameters({
             {reasoningEffort === "medium" && "Medium Effort"}
             {reasoningEffort === "high" && "High Effort"}
           </span>
-          <ChevronDown className={`h-3 w-3 text-[#71717a] transition-transform duration-150 ${effortDropdownOpen ? "rotate-180" : ""}`} />
+          <ChevronDown className={`h-3 w-3 text-dim transition-transform duration-150 ${effortDropdownOpen ? "rotate-180" : ""}`} />
         </button>
 
         {effortDropdownOpen && (
@@ -102,7 +102,7 @@ export function PlaygroundParameters({
               className="fixed inset-0 z-20 cursor-default bg-transparent border-0"
               onClick={() => setEffortDropdownOpen(false)}
             />
-            <div className="absolute left-0 right-0 mt-1.5 rounded-xl bg-[#10121a] border border-[#1c1f2b] shadow-xl py-1 z-30 flex flex-col divide-y divide-[#171922]">
+            <div className="absolute left-0 right-0 mt-1.5 rounded-xl bg-surface border border-line shadow-xl py-1 z-30 flex flex-col divide-y divide-line-strong">
               {[
                 { id: "auto", label: "Auto (Default)" },
                 { id: "low", label: "Low Effort" },
@@ -118,13 +118,13 @@ export function PlaygroundParameters({
                   }}
                   className={`w-full text-left px-3 py-1.5 text-xs font-mono transition flex items-center justify-between cursor-pointer ${
                     reasoningEffort === opt.id
-                      ? "bg-[#2b64e0]/15 text-[#60a5fa] font-medium"
-                      : "text-[#d4d4d8] hover:bg-[#202026] hover:text-white"
+                      ? "bg-accent-soft text-accent-3 font-medium"
+                      : "text-ink-2 hover:bg-surface-4 hover:text-ink"
                   }`}
                 >
                   <span>{opt.label}</span>
                   {reasoningEffort === opt.id && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#2b64e0]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent-strong" />
                   )}
                 </button>
               ))}
@@ -134,12 +134,12 @@ export function PlaygroundParameters({
       </div>
 
       <div className="flex items-center justify-between sm:justify-start gap-3 pt-3 sm:pt-4">
-        <span className="text-[#a1a1aa]" title="Stream tokens in real time as they are generated">Stream Response</span>
+        <span className="text-muted" title="Stream tokens in real time as they are generated">Stream Response</span>
         <button
           type="button"
           onClick={() => onStreamChange(!stream)}
           className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-            stream ? "bg-emerald-500" : "bg-[#282832]"
+            stream ? "bg-emerald-500" : "bg-surface-5"
           }`}
         >
           <span
@@ -151,12 +151,12 @@ export function PlaygroundParameters({
       </div>
 
       <div className="flex items-center justify-between sm:justify-start gap-3 pt-3 sm:pt-4">
-        <span className="text-[#a1a1aa]" title="Bypass automatic failover and send requests strictly to the selected model">Direct Mode (No Failover)</span>
+        <span className="text-muted" title="Bypass automatic failover and send requests strictly to the selected model">Direct Mode (No Failover)</span>
         <button
           type="button"
           onClick={() => onNoFailoverChange(!noFailover)}
           className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-            noFailover ? "bg-amber-500" : "bg-[#282832]"
+            noFailover ? "bg-amber-500" : "bg-surface-5"
           }`}
         >
           <span

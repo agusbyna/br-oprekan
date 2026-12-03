@@ -207,7 +207,7 @@ export function MobileBottomNav({ activeTab, onSelectTab }: MobileBottomNavProps
           }
         `}
       >
-        <div className="rounded-2xl bg-[#0c0e14]/95 border border-[#1e2330] shadow-2xl backdrop-blur-md p-1.5">
+        <div className="rounded-2xl bg-inset/95 border border-line-strong shadow-float backdrop-blur-md p-1.5">
           <div className="grid grid-cols-4 gap-1">
             {PRIMARY_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -226,12 +226,12 @@ export function MobileBottomNav({ activeTab, onSelectTab }: MobileBottomNavProps
                     transition cursor-pointer text-[11px] font-medium
                     ${
                       isActive
-                        ? "bg-[#2563eb]/20 text-[#60a5fa] border border-[#2563eb]/35 shadow-xs"
-                        : "text-[#a1a1aa] hover:text-white hover:bg-[#151822] border border-transparent"
+                        ? "bg-accent-soft text-accent-3 border border-accent-line shadow-xs"
+                        : "text-muted hover:text-ink hover:bg-surface-3 border border-transparent"
                     }
                   `}
                 >
-                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-[#60a5fa]" : "text-[#8b8b96]"}`} />
+                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-accent-3" : "text-dim"}`} />
                   <span className="truncate">{item.label}</span>
                 </button>
               );
@@ -248,12 +248,12 @@ export function MobileBottomNav({ activeTab, onSelectTab }: MobileBottomNavProps
                 transition cursor-pointer text-[11px] font-medium
                 ${
                   sheetOpen || isMoreActive
-                    ? "bg-[#2563eb]/20 text-[#60a5fa] border border-[#2563eb]/35 shadow-xs"
-                    : "text-[#a1a1aa] hover:text-white hover:bg-[#151822] border border-transparent"
+                    ? "bg-accent-soft text-accent-3 border border-accent-line shadow-xs"
+                    : "text-muted hover:text-ink hover:bg-surface-3 border border-transparent"
                 }
               `}
             >
-              <MoreHorizontal className={`h-4 w-4 shrink-0 ${sheetOpen || isMoreActive ? "text-[#60a5fa]" : "text-[#8b8b96]"}`} />
+              <MoreHorizontal className={`h-4 w-4 shrink-0 ${sheetOpen || isMoreActive ? "text-accent-3" : "text-dim"}`} />
               <span className="truncate">More...</span>
             </button>
           </div>
@@ -277,22 +277,22 @@ export function MobileBottomNav({ activeTab, onSelectTab }: MobileBottomNavProps
             aria-modal="true"
             aria-label="More navigation options"
             style={{ paddingBottom: "max(2rem, calc(1rem + env(safe-area-inset-bottom)))" }}
-            className="fixed bottom-0 inset-x-0 z-50 md:hidden rounded-t-2xl bg-[#10121a] border-t border-x border-[#1c1f2b] p-4 space-y-3 shadow-2xl animate-in slide-in-from-bottom duration-200 max-w-md mx-auto"
+            className="fixed bottom-0 inset-x-0 z-50 md:hidden rounded-t-2xl bg-surface border-t border-x border-line p-4 space-y-3 shadow-2xl animate-in slide-in-from-bottom duration-200 max-w-md mx-auto"
           >
             {/* Handle bar */}
-            <div className="w-10 h-1 bg-[#2e3447] rounded-full mx-auto" aria-hidden="true" />
+            <div className="w-10 h-1 bg-line-hover rounded-full mx-auto" aria-hidden="true" />
 
             {/* Sheet Header */}
-            <div className="flex items-center justify-between pb-2 border-b border-[#1c1f2b]">
+            <div className="flex items-center justify-between pb-2 border-b border-line">
               <div>
-                <span className="text-sm font-semibold text-white tracking-tight">More Options</span>
-                <span className="text-[11px] text-[#8b8b96] block">Harness configuration & tools</span>
+                <span className="text-sm font-semibold text-ink tracking-tight">More Options</span>
+                <span className="text-[11px] text-dim block">Harness configuration & tools</span>
               </div>
               <button
                 type="button"
                 onClick={() => setSheetOpen(false)}
                 aria-label="Close options"
-                className="p-1.5 rounded-lg text-[#a1a1aa] hover:text-white hover:bg-[#1a1e2b] min-h-10 min-w-10 flex items-center justify-center cursor-pointer"
+                className="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-3 min-h-10 min-w-10 flex items-center justify-center cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -314,25 +314,25 @@ export function MobileBottomNav({ activeTab, onSelectTab }: MobileBottomNavProps
                       transition cursor-pointer min-h-12
                       ${
                         isActive
-                          ? "bg-[#161a26] border-[#2563eb]/40 text-white shadow-xs"
-                          : "bg-[#0c0e14] border-[#1c1f2b] text-[#cbd5e1] hover:bg-[#131620]"
+                          ? "bg-selected border-accent-line text-selected-ink shadow-xs"
+                          : "bg-inset border-line text-ink-2 hover:bg-surface-2"
                       }
                     `}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className={`p-2 rounded-lg border shrink-0 ${isActive ? "bg-[#2563eb]/20 border-[#2563eb]/30 text-[#60a5fa]" : "bg-[#131620] border-[#1e2330] text-[#94a3b8]"}`}>
+                      <div className={`p-2 rounded-lg border shrink-0 ${isActive ? "bg-accent-soft border-accent-line text-accent-3" : "bg-surface-2 border-line-strong text-dim"}`}>
                         <Icon className="h-4 w-4" />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-xs sm:text-[13px] font-semibold block text-white truncate">
+                        <span className="text-xs sm:text-[13px] font-semibold block text-ink truncate">
                           {item.label}
                         </span>
-                        <span className="text-[11px] text-[#8b8b96] block truncate">
+                        <span className="text-[11px] text-dim block truncate">
                           {item.desc}
                         </span>
                       </div>
                     </div>
-                    <ChevronRight className={`h-4 w-4 shrink-0 ml-2 ${isActive ? "text-[#60a5fa]" : "text-[#52525c]"}`} />
+                    <ChevronRight className={`h-4 w-4 shrink-0 ml-2 ${isActive ? "text-accent-3" : "text-dim"}`} />
                   </button>
                 );
               })}

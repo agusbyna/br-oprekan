@@ -7,20 +7,20 @@ interface NotFoundProps {
 export function NotFound({ onGoHome }: NotFoundProps) {
   return (
     <div className="min-h-[50vh] flex flex-col items-center justify-center text-center px-4 py-8">
-      <div className="h-14 w-14 rounded-xl bg-[#202028] border border-[#2c2c36] flex items-center justify-center text-amber-400 mb-4 shadow-sm">
+      <div className="h-14 w-14 rounded-xl bg-surface-4 border border-line-strong flex items-center justify-center text-warn mb-4 shadow-sm">
         <AlertCircle className="h-7 w-7" />
       </div>
-      <h1 className="text-lg font-bold text-white mb-1.5 tracking-tight">
+      <h1 className="text-lg font-bold text-ink mb-1.5 tracking-tight">
         Page Not Found
       </h1>
-      <p className="text-xs text-[#9393a0] max-w-sm mb-5 leading-relaxed">
+      <p className="text-xs text-dim max-w-sm mb-5 leading-relaxed">
         This page does not exist.
       </p>
       {onGoHome ? (
         <button
           type="button"
           onClick={onGoHome}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2b64e0] hover:bg-[#3872ee] active:bg-[#2353be] text-white font-medium text-xs transition shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-accent-strong hover:bg-accent-strong-hover active:bg-accent-strong-active text-on-accent font-medium text-xs transition shadow-sm cursor-pointer"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Dashboard</span>
@@ -28,7 +28,7 @@ export function NotFound({ onGoHome }: NotFoundProps) {
       ) : (
         <a
           href="/"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2b64e0] hover:bg-[#3872ee] active:bg-[#2353be] text-white font-medium text-xs transition shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-accent-strong hover:bg-accent-strong-hover active:bg-accent-strong-active text-on-accent font-medium text-xs transition shadow-sm cursor-pointer"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Dashboard</span>

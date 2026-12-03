@@ -41,11 +41,11 @@ export function AutostartCard({ active }: { active: boolean }) {
   const on = Boolean(state?.enabled);
 
   return (
-    <div className="rounded-xl border border-[#1c1f2b] bg-[#10121a] p-4 sm:p-5 shadow-xs space-y-3">
+    <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-xs space-y-3">
       <div className="flex items-center justify-between gap-4">
         <span id="autostart-label" className="min-w-0">
-          <span className="block text-xs font-bold text-white tracking-tight uppercase">Start at login</span>
-          <span className="block text-[11px] text-[#9393a0] mt-0.5">
+          <span className="block text-xs font-bold text-ink tracking-tight uppercase">Start at login</span>
+          <span className="block text-[11px] text-dim mt-0.5">
             {!state
               ? "Checking..."
               : !supported
@@ -56,7 +56,7 @@ export function AutostartCard({ active }: { active: boolean }) {
           </span>
         </span>
         {busy ? (
-          <Loader2 className="h-5 w-5 animate-spin text-[#9393a0] shrink-0" />
+          <Loader2 className="h-5 w-5 animate-spin text-dim shrink-0" />
         ) : (
           <button
             type="button"
@@ -66,7 +66,7 @@ export function AutostartCard({ active }: { active: boolean }) {
             disabled={!supported}
             onClick={() => void toggle()}
             className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
-              on ? "bg-emerald-500" : "bg-[#282832]"
+              on ? "bg-emerald-500" : "bg-surface-5"
             }`}
           >
             <span
@@ -79,15 +79,15 @@ export function AutostartCard({ active }: { active: boolean }) {
       </div>
 
       {state?.broken && (
-        <div className="p-3 rounded-lg border border-amber-800/40 bg-amber-950/30 text-xs text-amber-200 flex gap-2">
+        <div className="p-3 rounded-lg border border-warn-line bg-warn-soft text-xs text-warn flex gap-2">
           <TriangleAlert className="h-4 w-4 shrink-0" />
           <span>The saved command points at a node or bansos path that no longer exists. Turn this off and on again.</span>
         </div>
       )}
-      {error && <p className="text-xs text-rose-300 break-words">{error}</p>}
-      {note && !error && <p className="text-xs text-[#9393a0]">{note}</p>}
+      {error && <p className="text-xs text-danger break-words">{error}</p>}
+      {note && !error && <p className="text-xs text-dim">{note}</p>}
       {state?.enabled && state.path && (
-        <p className="text-[11px] text-[#71717a] break-all">
+        <p className="text-[11px] text-dim break-all">
           <code className="font-mono">{state.path}</code>
         </p>
       )}

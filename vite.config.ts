@@ -21,6 +21,9 @@ export default defineConfig({
   build: {
     outDir: path.resolve(__dirname, "dist/ui"),
     emptyOutDir: true,
+    // light-dark() is Baseline since 2026; keep it in the output instead of
+    // letting lightningcss polyfill it with a prefers-color-scheme media query.
+    cssTarget: ["chrome123", "safari17.5", "firefox120"],
   },
   server: {
     port: 5173,

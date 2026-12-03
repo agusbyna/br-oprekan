@@ -42,7 +42,7 @@ export function PlaygroundInput({
   const canSubmit = (userPrompt.trim().length > 0 || attachedImages.length > 0) && !isLoading;
 
   return (
-    <div className="p-2.5 sm:p-3 border-t border-[#1c1f2b] bg-[#10121a]">
+    <div className="p-2.5 sm:p-3 border-t border-line bg-surface">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -51,15 +51,15 @@ export function PlaygroundInput({
         className="space-y-2"
       >
         {attachedImages.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 mb-2 p-1.5 rounded-lg bg-[#0c0e14] border border-[#1c1f2b]">
+          <div className="flex flex-wrap items-center gap-2 mb-2 p-1.5 rounded-lg bg-inset border border-line">
             {attachedImages.map((img, idx) => (
               <div key={idx} className="relative group shrink-0">
-                <img src={img} alt="Attached thumbnail" className="h-12 w-12 object-cover rounded-md border border-[#2a2d3d]" />
+                <img src={img} alt="Attached thumbnail" className="h-12 w-12 object-cover rounded-md border border-line-strong" />
                 <button
                   type="button"
                   onClick={() => onRemoveImage?.(idx)}
                   aria-label="Remove image"
-                  className="absolute -top-1.5 -right-1.5 p-0.5 rounded-full bg-rose-600 text-white hover:bg-rose-500 shadow-xs cursor-pointer"
+                  className="absolute -top-1.5 -right-1.5 p-0.5 rounded-full bg-rose-600 text-on-accent hover:bg-rose-500 shadow-xs cursor-pointer"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -81,7 +81,7 @@ export function PlaygroundInput({
             }}
             placeholder="Type a message... (Enter to send, Shift+Enter for new line)"
             rows={3}
-            className="w-full p-2.5 sm:p-3 pr-24 sm:pr-28 bg-[#0c0e14] border border-[#1c1f2b] rounded-xl text-xs text-white placeholder-[#71717a] focus:outline-none focus:border-[#2563eb] transition font-mono leading-relaxed resize-none"
+            className="w-full p-2.5 sm:p-3 pr-24 sm:pr-28 bg-inset border border-line rounded-xl text-xs text-ink placeholder-hint focus:outline-none focus:border-accent transition font-mono leading-relaxed resize-none"
           />
           <div className="absolute right-2 bottom-2.5 sm:right-2.5 sm:bottom-3 flex items-center gap-1.5">
             {supportsVision && onAttachImage && (
@@ -98,7 +98,7 @@ export function PlaygroundInput({
                   onClick={() => fileInputRef.current?.click()}
                   title="Attach image (vision)"
                   aria-label="Attach image"
-                  className="p-1.5 rounded-lg text-[#94a3b8] hover:text-white hover:bg-[#1a1d28] transition cursor-pointer shrink-0"
+                  className="p-1.5 rounded-lg text-dim hover:text-ink hover:bg-surface-4 transition cursor-pointer shrink-0"
                 >
                   <ImageIcon className="h-4 w-4" />
                 </button>
@@ -108,7 +108,7 @@ export function PlaygroundInput({
               <button
                 type="button"
                 onClick={onStop}
-                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-xs font-semibold text-white transition shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-xs font-semibold text-on-accent transition shadow-xs cursor-pointer"
               >
                 <Square className="h-3 w-3 fill-white" />
                 <span>Stop</span>
@@ -117,7 +117,7 @@ export function PlaygroundInput({
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] active:bg-[#1e40af] text-xs font-semibold text-white transition shadow-xs disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-strong-hover active:bg-accent-strong-active text-xs font-semibold text-on-accent transition shadow-xs disabled:opacity-40 cursor-pointer"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>Send</span>
