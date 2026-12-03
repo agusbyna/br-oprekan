@@ -34,7 +34,8 @@ omp plugin install pi-bansos-router
 - Spawns the daemon on demand if it is offline (`bansos start --bg`).
 - On quit, stops only the daemon it started itself: a daemon you were already
   running is left alone.
-- `/bansosr` reports router health, the active model count and relay state,
+- `/bansosr` reports router health, the active model count, relay and WARP
+  hop state,
   says so explicitly if the daemon has moved to a different port than this
   session registered, and mentions a newer extension version on npm.
 - In strict mode only models from allowlisted upstreams are registered, since

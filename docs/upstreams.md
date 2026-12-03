@@ -427,3 +427,16 @@ x-relay-path:   /api/gateway/chat/completions
 | Error under HTTP 200 (SSE) | first `data:` frame carries `error` (Zen `Streaming response failed: [503]`; Kilo/OpenRouter send it after `: KILO PROCESSING` keepalives and keep a `choices` array in the same frame) | `peekStreamError` buffers up to the first data frame, keepalives included, for at most 5 s so headers are never held back longer; an error there is treated as 502 and fails over; a later error frame becomes a 502 for non-stream callers, an Anthropic `error` event, or `response.failed` |
 | Model cannot take tools / images | 400/404 `does not support tools`, `No endpoints found that support tool use`, `does not support vision` | catalog flag `supportsTools` (Kilo `supported_parameters`, LLM7 `capabilities.tools`) and `input` skip such models up front; a matching error message fails over too. With failover off the upstream error is returned as-is: tools are never silently dropped |
 | Quota hint only in the body | 429 `Retry after 80618 seconds` with no `Retry-After` header (LLM7 daily quota) | `retryAfterFromMessage` feeds the cooldown (still capped at 15 min) |
+| Transient overload | 429 "The inference service is overloaded" | retried in place up to 8 times (800 → 4000 ms backoff) without cooling the model down; real quota 429s still park it |
+
+## 9. WARP /64 hop egress
+
+OpenCode's free tier is metered per egress IP, so the relay (one fixed exit
+IP) does not add budget there. The WARP hop lane rotates the OpenCode egress
+through a userspace WireGuard tunnel (`wgcf` + `wireproxy` on
+`127.0.0.1:42901`) and moves to a fresh IPv6 `/64` proactively (20 turns or
+20 minutes on one block) or reactively after a quota/IP-flag wall, preserving
+the BoringSSL JA4 cipher list. A transient `429 "overloaded"` is retried in
+place instead of cooling the model down. Other upstreams keep direct egress.
+Strict mode disables and locks it, like the relay. Full details:
+[warp.md](warp.md).

@@ -4,6 +4,7 @@ import type { RelayStateResponse, NotificationType, ProbeStatus } from "../../ty
 import { fetchRelayState, updateRelayState, probeRelay } from "../../services/api";
 import { RelayHeader } from "./RelayHeader";
 import { RelayTableSection, RelayFooterInfo } from "./RelayTableSection";
+import { WarpCard } from "./WarpCard";
 
 interface RelayManagerProps {
   daemonPort: number;
@@ -278,6 +279,8 @@ export function RelayManager({ daemonPort: _daemonPort, onStateChange }: RelayMa
       />
 
       <RelayFooterInfo />
+
+      <WarpCard daemonPort={_daemonPort} onStateChange={onStateChange} />
     </div>
   );
 }

@@ -93,13 +93,14 @@ The core server, run via `bansos start` (foreground or `--bg`) or the
 | Concern | Design |
 |---|---|
 | HTTP server | Node `http`, bound to `127.0.0.1`, port `17070`, auto-bump to next free port up to `17090` (proven pattern from pi-bansos); port/bind configurable via `~/.bansos/config.json` |
-| Inbound routes | Inference: `POST /v1/chat/completions`, `POST /v1/messages`, `POST /v1/responses`, `GET /v1/models`. Control (Web UI + CLI): `GET /healthz`, `GET /bansos/status`, `POST /bansos/refresh`, `GET /bansos/adapters[/render]`, `GET/POST /bansos/relay`, `POST /bansos/relay/probe`, `GET /bansos/usage`, `GET /bansos/events` |
+| Inbound routes | Inference: `POST /v1/chat/completions`, `POST /v1/messages`, `POST /v1/responses`, `GET /v1/models`. Control (Web UI + CLI): `GET /healthz`, `GET /bansos/status`, `POST /bansos/refresh`, `GET /bansos/adapters[/render]`, `GET/POST /bansos/relay`, `POST /bansos/relay/probe`, `GET/POST /bansos/warp`, `GET /bansos/usage`, `GET /bansos/events` |
 | Admin routes | `GET/POST /bansos/config`, `POST /bansos/restart`, `GET /bansos/logs`, `GET /bansos/doctor`, `POST /bansos/adapters/apply`, `GET/POST /bansos/autostart`, `GET /bansos/backup`, `POST /bansos/restore`, `POST /bansos/activity/clear` (`src/daemon/admin.ts`): answered only for loopback peers, and POSTs need a loopback Origin or none |
 | Catalog | Runtime catalog = static registry ∪ dynamic snapshots (Kilo, LLM7, OVH, and Zen via models.dev; user-chained local gateways list what they serve), filtered by liveness; served by `/v1/models` (strict mode leaves out upstreams outside the allowlist); **never forwarded upstream** (prevents paid-model leakage, see §6) |
 | Health checker | At startup: fetch each upstream catalog, mark models alive/dead. Periodic refresh (configurable, e.g. every 30 min) + manual refresh via CLI |
 | Protocol translation | Inbound wire -> internal normalized turn -> upstream Chat Completions. See `docs/protocols.md` |
 | Rate limiter | Local per-IP limit (protects against accidental LAN exposure; upstreams have their own limits) |
 | Relay egress | When enabled, upstream calls go through a user-owned relay via `x-relay-target` / `x-relay-path` headers (proven pattern). See `docs/upstreams.md` §7 |
+| WARP /64 egress | Optional userspace WireGuard tunnel (`wgcf` + `wireproxy`) for the OpenCode lane; proactive and reactive `/64` rotation, JA4 cipher list preserved. See `docs/warp.md` |
 | Request logging | Text or JSON lines (`BANSOS_LOG=json`) to stdout and always to `~/.bansos/logs/bansosd.log`, rotated past 5 MB; secrets and raw upstream errors are kept out in strict mode |
 | Update check | Once a day against the npm registry, cached in `~/.bansos/update-check.json`; shown by `bansos start`, `restart`, `status`, `doctor` and the dashboard header. The header's status poll answers from memory and refreshes a stale cache in the background, waiting an hour after a failed registry call. `bansos start` and `status` also flag a daemon still running an older version than the installed CLI. `NO_UPDATE_NOTIFIER=1` turns the registry check off |
 
@@ -115,6 +116,7 @@ The core server, run via `bansos start` (foreground or `--bg`) or the
 | `bansos relay on/off/status` | Toggle relay egress live |
 | `bansos relay url <URL>` / `use <URL>` / `list` / `remove <URL>` | Manage saved relays |
 | `bansos relay deploy` | Stub (M4): prints how to bring your own relay |
+| `bansos warp on/off/status/hop/setup/proactive` | Manage the WARP `/64` hop egress (`docs/warp.md`) |
 | `bansos doctor` | Diagnose: daemon reachability, relay, security config, autostart, harness config validity, available update |
 | `bansos start [--bg]` | Start the daemon (foreground, or detached with `--bg`); exits 0 without starting a second one when a daemon already answers on that port |
 | `bansos stop [--all]` | Stop the daemon in `~/.bansos/state.json`; `--all` also scans for every other bansos daemon. SIGTERM, then SIGKILL after 5 s; exits 1 if a daemon survives |
@@ -216,6 +218,7 @@ with the bansos-router logo.
 | Relay abuse | Relay allowlist (`ALLOWED_TARGETS`): only known upstream hosts may be targeted via `x-relay-target` |
 | Relay probe SSRF | Probe targets limited to saved/active relays or public https; literal loopback/private/link-local IPs (e.g. metadata `169.254.x`) are rejected with 403 unless explicitly saved |
 | Relay state tampering | Relay URLs are validated on write (`http(s)`, no credentials, bounded length, unknown fields dropped) |
+| WARP state tampering | WARP settings ride the same validated relay-state write; mutations are refused and the lane locked in strict mode |
 | Settings tampering | Admin routes answer loopback peers only; POSTs from a non-loopback Origin are refused |
 | Pasted secrets leaving the machine | Strict mode (`security.mode: "strict"`): only allowlisted upstreams, no relay, no cross-provider failover, and DLP redacts (or blocks, `dlp: "block"`) API keys, tokens and private keys before a request leaves |
 | Secret handling | No keys stored |
@@ -294,6 +297,7 @@ Responses/Messages translation ever outgrows what is reasonable to maintain.
 | Repo | Language | What bansos-router reuses / learns |
 |---|---|---|
 | [`mannnrachman/pi-bansos`](https://github.com/mannnrachman/pi-bansos) | TypeScript (pi extension) | Keyless upstream patterns (Zen spoofed headers, Kilo keyless), startup health-check, relay egress (`x-relay-target`/`x-relay-path`), auto port bump, pi `registerProvider` + `/bansos` command |
+| [`agusbyna/pi-bansos`](https://github.com/agusbyna/pi-bansos) | TypeScript (pi extension) | Userspace WARP `/64` hop engine (`wgcf` + `wireproxy`, BoringSSL JA4 cipher list, burnt-block ledger), proactive rotation policy, reactive 429/403 recovery, and the 429/403/overload triage rules (ported into `src/relay/` and `src/daemon/triage.ts`) |
 | [`trefeon/freebuff-proxy`](https://github.com/trefeon/freebuff-proxy) | Go | Reference only, never adopted: it needs an account token (see non-goals). Production 3-wire translation in practice (chat / responses / messages), token pooling + bridge/hybrid modes, safe-mode stealth, registry refresh + per-token quota lock, admin dashboard, Go release tooling (goreleaser, service install): its ban-risk hygiene rules inform our ToS guardrails |
 
 ## 8. Repository layout
@@ -344,6 +348,9 @@ bansos-router/
 │   │   └── local.ts        # local OpenAI-compatible gateways (catalog not implemented)
 │   ├── relay/              # relay egress + deploy
 │   │   ├── egress.ts       # x-relay-target forwarding
+│   │   ├── warp.ts         # WARP lane controller (OpenCode only)
+│   │   ├── warp-hop.ts     # userspace WireGuard /64 engine (pi-bansos port)
+│   │   ├── proactive-hop.ts# proactive rotation policy (pi-bansos port)
 │   │   └── vercel.ts       # one-shot deploy (stub, M4)
 │   └── adapters/           # harness config templates
 │       ├── index.ts        # registry + per-harness render (all harnesses)
@@ -354,7 +361,8 @@ bansos-router/
 │   ├── architecture.md     # this file
 │   ├── protocols.md
 │   ├── harnesses.md
-│   └── upstreams.md
+│   ├── upstreams.md
+│   └── warp.md             # WARP /64 hop egress
 ├── README.md
 └── LICENSE                 # GPL-3.0
 ```

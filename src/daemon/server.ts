@@ -36,6 +36,20 @@ import {
   relayFetch,
   type RelayState,
 } from "../relay/egress";
+import {
+  getWarpController,
+  isWarpAllowed,
+  isWarpTarget,
+  warpSettingsFrom,
+  type WarpController,
+} from "../relay/warp";
+import {
+  classifyUpstreamError,
+  isTransientOverload,
+  MAX_OVERLOAD_RETRIES,
+  overloadBackoffMs,
+  sleep,
+} from "./triage";
 import { ADAPTERS, buildSetupContext, findAdapter } from "../adapters";
 import { harnessStatuses } from "../cli/doctor";
 import { ADMIN_PATHS, handleAdmin, type AdminOptions } from "./admin";
@@ -55,6 +69,7 @@ export interface StatusPayload {
   models: string[];
   providers: Array<{ id: string; models: number; allowed: boolean }>;
   relay?: { enabled: boolean; url: string };
+  warp?: { enabled: boolean; active: boolean; running: boolean; installed: boolean; lastIp: string | null };
   security?: {
     mode: "normal" | "strict";
     dlp: "redact" | "block";
@@ -83,6 +98,8 @@ export interface ServerOptions {
   activity?: ActivityStore;
   bodyCapBytes?: number;
   admin?: Partial<Omit<AdminOptions, "security" | "catalog" | "port">>;
+  /** WARP /64 hop lane; defaults to the daemon-wide controller (lazy, OFF unless enabled). */
+  warp?: WarpController;
 }
 
 const ALLOWED_METHODS = new Set(["GET", "POST", "OPTIONS"]);
@@ -156,6 +173,32 @@ function applyRelayMutation(
   }
   return current;
 }
+
+// WARP settings live beside the relay state so one toggle file drives egress
+function applyWarpMutation(
+  initialState: RelayState,
+  body: Record<string, unknown>,
+): RelayState | { error: string } {
+  const current: RelayState = { ...initialState };
+  const warp = { ...(current.warp ?? { enabled: false }) };
+  if (typeof body.enabled === "boolean") warp.enabled = body.enabled;
+  if (typeof body.proactive === "boolean") warp.proactive = body.proactive;
+  if (typeof body.autoHop === "boolean") warp.autoHop = body.autoHop;
+  if (typeof body.maxHops === "number" && Number.isFinite(body.maxHops)) {
+    warp.maxHops = Math.min(Math.max(Math.floor(body.maxHops), 1), 10);
+  }
+  if (body.proxyUrl !== undefined) {
+    if (body.proxyUrl === null || body.proxyUrl === "") {
+      delete warp.proxyUrl;
+    } else {
+      if (!isValidRelayUrl(body.proxyUrl)) return { error: "invalid warp proxy url" };
+      warp.proxyUrl = body.proxyUrl.trim();
+    }
+  }
+  current.warp = warp;
+  return current;
+}
+
 const STATIC_ROOT_FILES = new Set([
   "/",
   "/index.html",
@@ -182,6 +225,8 @@ const API_EXACT_PATHS = new Set([
   "/bansos/relay/",
   "/bansos/relay/probe",
   "/bansos/relay/probe/",
+  "/bansos/warp",
+  "/bansos/warp/",
   "/bansos/usage",
   "/bansos/usage/",
   "/bansos/events",
@@ -1293,6 +1338,7 @@ async function runChatForward(
   parsedModel: string,
   sanitizedBody: Record<string, unknown>,
   signal: AbortSignal,
+  warp: WarpController,
 ): Promise<ForwardResult | ForwardError> {
   const model = catalog.resolve(parsedModel);
   if (!model) {
@@ -1305,6 +1351,11 @@ async function runChatForward(
 
   const requestStartedAt = Date.now();
   const relay = loadRelayState();
+  const warpAllowed = isWarpAllowed(security);
+  // Proactive /64 rotation runs once per turn, before the first send.
+  if (warpAllowed && warp.appliesTo(upstream.chatUrl)) {
+    await warp.prepare();
+  }
   const failoverAllowed =
     req.headers["x-bansos-no-failover"] !== "1" &&
     isCrossProviderFailoverAllowed(security);
@@ -1349,7 +1400,11 @@ async function runChatForward(
     }
   }
 
-  for (let attempt = 0; attempt <= MAX_FAILOVER_RETRIES; attempt++) {
+  // reactive WARP /64 rotations replayed in place for this turn (never more than the configured budget)
+  let warpHops = 0;
+  const maxWarpHops = warp.settings.maxHops ?? 2;
+  let attempt = 0;
+  while (attempt <= MAX_FAILOVER_RETRIES) {
     if (current.id !== model.id || attempt > 0) {
       log.warn("upstream rejected - fallback used", {
         from: model.id,
@@ -1427,14 +1482,38 @@ async function runChatForward(
     }
 
     let upstreamRes: Response;
+    const useWarp = warpAllowed && warp.appliesTo(outboundUrl);
+    const init: RequestInit = {
+      method: "POST",
+      headers,
+      body: outboundBody,
+      duplex: "half",
+      signal,
+    } as RequestInit;
+    const direct = (body: string) =>
+      relayFetch(
+        relay,
+        outboundUrl,
+        { ...init, body },
+        isRelayAllowed(security),
+      );
+    const send = async (body: string): Promise<Response> => {
+      if (useWarp) {
+        try {
+          return await warp.fetch(outboundUrl, { ...init, body });
+        } catch (err) {
+          // A broken tunnel must not lose the turn: fall back to relay/direct.
+          log.warn("WARP egress failed, falling back to direct", {
+            model: current.id,
+            upstream: currentUpstream.id,
+            error: err instanceof Error ? err.message : String(err),
+          });
+        }
+      }
+      return direct(body);
+    };
     try {
-      upstreamRes = await relayFetch(relay, outboundUrl, {
-        method: "POST",
-        headers,
-        body: outboundBody,
-        duplex: "half",
-        signal,
-      }, isRelayAllowed(security));
+      upstreamRes = await send(outboundBody);
     } catch {
       transientError = { status: 502, message: "upstream request failed" };
       const next = selectFailover(
@@ -1445,7 +1524,31 @@ async function runChatForward(
       tried.add(next.id);
       current = next;
       currentUpstream = catalog.upstreamBySource(current.source)!;
+      attempt++;
       continue;
+    }
+
+    // transient free-lane load shedding (429 "overloaded"): retry the same
+    // request in place with backoff, never park the model in a quota cooldown
+    let overloadRetries = 0;
+    while (upstreamRes.status === 429 && overloadRetries < MAX_OVERLOAD_RETRIES) {
+      const peek = await upstreamRes.clone().text();
+      if (!isTransientOverload(upstreamRes.status, peek)) break;
+      const delay = overloadBackoffMs(overloadRetries);
+      log.warn("upstream overloaded, retrying in place", {
+        model: current.id,
+        upstream: currentUpstream.id,
+        status: 429,
+        attempt: overloadRetries + 1,
+        durationMs: Date.now() - requestStartedAt,
+      });
+      await sleep(delay);
+      overloadRetries++;
+      try {
+        upstreamRes = await send(outboundBody);
+      } catch {
+        break;
+      }
     }
 
     // a gateway gate 429s a tool vocabulary it does not recognise, not the turn: resend once in its own words
@@ -1460,16 +1563,37 @@ async function runChatForward(
             status: 429,
           });
           try {
-            upstreamRes = await relayFetch(relay, outboundUrl, {
-              method: "POST",
-              headers,
-              body: JSON.stringify(responsesWire ? chatToResponsesBody(shaped, current.id) : shaped),
-              duplex: "half",
-              signal,
-            }, isRelayAllowed(security));
+            upstreamRes = await send(
+              JSON.stringify(responsesWire ? chatToResponsesBody(shaped, current.id) : shaped),
+            );
           } catch {
             upstreamRes = new Response(null, { status: 502 });
           }
+        }
+      }
+    }
+
+    // reactive WARP recovery: a quota / IP-flag wall on the OpenCode lane is an
+    // egress problem, so rotate the /64 and replay the same model before
+    // cooling it down or failing over. Bounded by the per-turn hop budget.
+    if (
+      useWarp &&
+      (upstreamRes.status === 429 || upstreamRes.status === 403) &&
+      warpHops < maxWarpHops
+    ) {
+      const peek = await upstreamRes.clone().text();
+      const kind = classifyUpstreamError(upstreamRes.status, peek);
+      if (kind === "quota" || kind === "ip-flagged") {
+        const hopped = await warp.recover(kind, upstreamRes.status);
+        if (hopped) {
+          warpHops++;
+          log.info("WARP /64 rotated, replaying the turn", {
+            model: current.id,
+            upstream: currentUpstream.id,
+            status: upstreamRes.status,
+            hop: warpHops,
+          });
+          continue;
         }
       }
     }
@@ -1501,13 +1625,18 @@ async function runChatForward(
         return { status: upstreamRes.status, message: errorMsg };
       }
 
+      const errorKind = classifyUpstreamError(upstreamRes.status, errorMsg);
       if (refused) {
-        catalog.markRefused(current.id);
+        // a deterministic shape gate fails identically everywhere: no cooldown
+        if (errorKind !== "shape-gate") catalog.markRefused(current.id);
       } else if (upstreamRes.status === 429) {
-        catalog.markRateLimited(
-          current.id,
-          parseRetryAfterMs(upstreamRes.headers.get("retry-after")) ?? retryAfterFromMessage(errorMsg),
-        );
+        // transient overload was already retried in place; budget/quota cools down
+        if (errorKind !== "overload") {
+          catalog.markRateLimited(
+            current.id,
+            parseRetryAfterMs(upstreamRes.headers.get("retry-after")) ?? retryAfterFromMessage(errorMsg),
+          );
+        }
       }
 
       transientError = { status: upstreamRes.status, message: errorMsg };
@@ -1519,6 +1648,7 @@ async function runChatForward(
       tried.add(next.id);
       current = next;
       currentUpstream = catalog.upstreamBySource(current.source)!;
+      attempt++;
       continue;
     }
 
@@ -1543,6 +1673,7 @@ async function runChatForward(
         tried.add(next.id);
         current = next;
         currentUpstream = catalog.upstreamBySource(current.source)!;
+        attempt++;
         continue;
       }
     }
@@ -1558,6 +1689,7 @@ async function runChatForward(
       tried.add(next.id);
       current = next;
       currentUpstream = catalog.upstreamBySource(current.source)!;
+      attempt++;
       continue;
     }
     upstreamRes = peeked.response;
@@ -1594,6 +1726,7 @@ async function handleChat(
   log: Logger,
   security: SecurityConfig,
   signal: AbortSignal,
+  warp: WarpController,
 ): Promise<void> {
   const client = detectHarness(req);
   let bodyText: string;
@@ -1650,6 +1783,7 @@ async function handleChat(
     parsed.value.model,
     sanitizedBody,
     signal,
+    warp,
   );
   if ("status" in result) {
     activity.record({
@@ -1792,6 +1926,7 @@ async function handleResponses(
   log: Logger,
   security: SecurityConfig,
   signal: AbortSignal,
+  warp: WarpController,
 ): Promise<void> {
   const client = detectHarness(req);
   let bodyText: string;
@@ -1887,6 +2022,7 @@ async function handleResponses(
     parsed.value.model,
     sanitizedBody,
     signal,
+    warp,
   );
   if ("status" in result) {
     activity.record({
@@ -2019,6 +2155,7 @@ async function handleAnthropic(
   log: Logger,
   security: SecurityConfig,
   signal: AbortSignal,
+  warp: WarpController,
 ): Promise<void> {
   const client = detectHarness(req);
   let bodyText: string;
@@ -2082,6 +2219,7 @@ async function handleAnthropic(
     parsed.value.model,
     chatBody,
     signal,
+    warp,
   );
   if ("status" in result) {
     activity.record({
@@ -2231,6 +2369,12 @@ function sendAnthropicError(
 export function createServer(opts: ServerOptions): http.Server {
   const { catalog, rateLimiter, port, log, startedAt } = opts;
   const security = opts.security ?? DEFAULT_SECURITY_CONFIG;
+  const warp =
+    opts.warp ??
+    getWarpController(
+      (level, msg, meta) => log[level](msg, meta),
+      () => warpSettingsFrom(loadRelayState()),
+    );
   activity = opts.activity ?? new ActivityStore();
   bodyCapBytes = opts.bodyCapBytes && opts.bodyCapBytes > 0 ? opts.bodyCapBytes : DEFAULT_BODY_CAP_BYTES;
   const adminOptions: AdminOptions = {
@@ -2251,6 +2395,18 @@ export function createServer(opts: ServerOptions): http.Server {
       enabled: isRelayAllowed(security) ? relay.enabled : false,
       securityMode: security.mode,
       locked: !isRelayAllowed(security),
+    };
+  };
+
+  const visibleWarpView = () => {
+    const view = warp.view();
+    const locked = !isWarpAllowed(security);
+    return {
+      ...view,
+      enabled: locked ? false : view.enabled,
+      active: locked ? false : view.active,
+      securityMode: security.mode,
+      locked,
     };
   };
 
@@ -2326,11 +2482,13 @@ export function createServer(opts: ServerOptions): http.Server {
 
     if (url === "/healthz") {
       const relay = visibleRelayState();
+      const warped = visibleWarpView();
       sendJson(res, 200, {
         status: "ok",
         uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000),
         modelCount: catalog.servableModels.length,
         relay: { enabled: relay.enabled, url: relay.url },
+        warp: { enabled: warped.enabled, active: warped.active, running: warped.running },
         security: {
           mode: security.mode,
           allowedUpstreams: security.allowedUpstreams,
@@ -2342,6 +2500,7 @@ export function createServer(opts: ServerOptions): http.Server {
 
     if (url === "/bansos/status") {
       const relay = visibleRelayState();
+      const warped = visibleWarpView();
       const update = peekUpdate();
       const payload: StatusPayload = {
         status: "ok",
@@ -2352,6 +2511,13 @@ export function createServer(opts: ServerOptions): http.Server {
         models: catalog.servableModels.map((m) => m.id),
         providers: providerCounts(catalog, security),
         relay: { enabled: relay.enabled, url: relay.url },
+        warp: {
+          enabled: warped.enabled,
+          active: warped.active,
+          running: warped.running,
+          installed: warped.installed,
+          lastIp: warped.lastIp,
+        },
         security: {
           mode: security.mode,
           dlp: security.dlp,
@@ -2430,6 +2596,66 @@ export function createServer(opts: ServerOptions): http.Server {
         wire: adapter.wire,
         config,
       });
+      return;
+    }
+
+    if (method === "GET" && url === "/bansos/warp") {
+      sendJson(res, 200, visibleWarpView());
+      return;
+    }
+
+    if (method === "POST" && url === "/bansos/warp") {
+      if (!isWarpAllowed(security)) {
+        sendJson(res, 403, {
+          error: { message: "WARP egress is disabled by strict security mode", type: "security_policy_error" },
+        });
+        return;
+      }
+      void runRequest(
+        readBody(req).then(async (bodyText) => {
+          let body: Record<string, unknown> = {};
+          if (bodyText) {
+            try {
+              body = JSON.parse(bodyText) as Record<string, unknown>;
+            } catch {
+              sendJson(res, 400, { error: { message: "invalid json body" } });
+              return;
+            }
+          }
+          const action = typeof body.action === "string" ? body.action : "";
+          if (action === "hop") {
+            const result = await warp.hop();
+            sendJson(res, result.ok ? 200 : 502, { ...result, warp: visibleWarpView() });
+            return;
+          }
+          if (action === "setup") {
+            try {
+              const paths = await warp.setupBinaries((msg) => log.info(msg));
+              sendJson(res, 200, { ok: true, ...paths, warp: visibleWarpView() });
+            } catch (err) {
+              sendJson(res, 502, {
+                error: { message: err instanceof Error ? err.message : String(err) },
+              });
+            }
+            return;
+          }
+          if (action === "stop") {
+            await warp.stop();
+            sendJson(res, 200, visibleWarpView());
+            return;
+          }
+          const updated = applyWarpMutation(loadRelayState(), body);
+          if ("error" in updated) {
+            sendJson(res, 400, { error: { message: updated.error } });
+            return;
+          }
+          saveRelayState(updated);
+          sendJson(res, 200, visibleWarpView());
+        }),
+        res,
+        log,
+        "warp mutation",
+      );
       return;
     }
 
@@ -2590,17 +2816,17 @@ export function createServer(opts: ServerOptions): http.Server {
     }
 
     if (method === "POST" && (url === "/v1/responses" || url === "/responses")) {
-      runRequest(handleResponses(req, res, catalog, log, security, clientSignal), res, log, "responses");
+      runRequest(handleResponses(req, res, catalog, log, security, clientSignal, warp), res, log, "responses");
       return;
     }
 
     if (method === "POST" && (url === "/v1/chat/completions" || url === "/chat/completions")) {
-      runRequest(handleChat(req, res, catalog, log, security, clientSignal), res, log, "chat");
+      runRequest(handleChat(req, res, catalog, log, security, clientSignal, warp), res, log, "chat");
       return;
     }
 
     if (method === "POST" && (url === "/v1/messages" || url === "/messages")) {
-      runRequest(handleAnthropic(req, res, catalog, log, security, clientSignal), res, log, "anthropic");
+      runRequest(handleAnthropic(req, res, catalog, log, security, clientSignal, warp), res, log, "anthropic");
       return;
     }
 

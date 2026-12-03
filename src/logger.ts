@@ -45,6 +45,23 @@ const SAFE_FIELD_NAMES = new Set([
   "failoverFrom",
   "stream",
   "upstreamError",
+  "reason",
+  "detail",
+  "error",
+  "ip",
+  "proxy",
+  "proxyUrl",
+  "via",
+  "hop",
+  "hops",
+  "kind",
+  "block",
+  "cooldownMs",
+  "ok",
+  "samePrefix",
+  "enabled",
+  "proactive",
+  "source",
 ]);
 
 const SECRET_TYPES = new Set<SecretType>([

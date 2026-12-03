@@ -62,6 +62,24 @@ export async function fetchRelayState(): Promise<RelayStateResponse> {
   return res.json();
 }
 
+export async function fetchWarpState(): Promise<import("../types/relay").WarpStateResponse> {
+  const res = await fetch(`${BASE_URL}/bansos/warp`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch warp state`);
+  return res.json();
+}
+
+export async function updateWarpState(
+  payload: import("../types/relay").WarpUpdatePayload,
+): Promise<import("../types/relay").WarpStateResponse> {
+  const res = await fetch(`${BASE_URL}/bansos/warp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to update warp state`);
+  return res.json();
+}
+
 export async function probeRelay(url?: string): Promise<{ ok: boolean; status?: number; latencyMs?: number; error?: string }> {
   const res = await fetch(`${BASE_URL}/bansos/relay/probe`, {
     method: "POST",

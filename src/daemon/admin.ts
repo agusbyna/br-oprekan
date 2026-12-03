@@ -14,7 +14,7 @@ import {
 import { checkUpdate, VERSION } from "../update";
 import type { RuntimeCatalog } from "./catalog";
 import type { ActivityStore, ActivityEvent } from "./activity";
-import { loadRelayState, saveRelayState, type RelayState } from "../relay/egress";
+import { loadRelayState, saveRelayState, normalizeWarpConfig, type RelayState } from "../relay/egress";
 import { CONFIG_FILE, DEFAULT_BODY_BYTES, LOG_FILE, MAX_BODY_BYTES, MIN_BODY_BYTES, loadConfig, loadConfigWarnings, readRawConfig, writeJsonAtomic } from "./state";
 
 export interface AdminOptions {
@@ -355,10 +355,12 @@ export function restoreBackup(opts: AdminOptions, body: unknown): AdminResult {
 
   if (wantRelay && isRecord(rawData.relay)) {
     const r = rawData.relay as unknown as RelayState;
+    const warp = normalizeWarpConfig((r as { warp?: unknown }).warp);
     saveRelayState({
       enabled: Boolean(r.enabled),
       url: typeof r.url === "string" ? r.url : "",
       relays: Array.isArray(r.relays) ? r.relays : [],
+      ...(warp ? { warp } : {}),
     });
     relayRestored = true;
   }

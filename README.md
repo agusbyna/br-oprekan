@@ -25,6 +25,8 @@ One daemon on `127.0.0.1:17070` that speaks OpenAI Chat Completions, Anthropic M
 
 Free tiers rate-limit and rotate. A model that answers `401`/`403`/`429`/`5xx` is parked for a cooldown, and the request is retried on up to two other free models from a different upstream, picked to match the original reasoning mode, message-format capabilities and context window (never below 90% of it). Every request and its duration is logged.
 
+Two egress options dodge per-IP walls: a **relay** with a fixed exit, and a **WARP `/64` hop** that rotates the OpenCode lane through a userspace WireGuard tunnel — proactively every 20 turns/minutes, or reactively after a quota `429`/`403`. A transient `429 "overloaded"` is retried in place instead of parking the model.
+
 ## Quick start
 
 ```sh
@@ -89,6 +91,7 @@ registers a `bansosr` provider and manages the daemon for you. The ids differ, s
 | `refresh`, `usage [--json]` | re-run health checks; token totals per model/upstream (full history) |
 | `setup <harness...>` | write, update, dry-run or undo harness configs |
 | `relay <on\|off\|status\|url\|use\|list\|remove>` | manage relay egress |
+| `warp <on\|off\|status\|hop\|setup\|proactive>` | rotate the OpenCode egress IPv6 /64 through userspace WireGuard |
 | `autostart <on\|off\|status> [--json]` | start the daemon at login (systemd, launchd, Startup folder) |
 | `backup [file.json]`, `restore <file.json>` | export or restore config and usage history |
 | `doctor` | diagnose daemon, relay, security, autostart, harness configs, updates |
@@ -106,6 +109,16 @@ Set variables in the environment; the dashboard's Settings tab edits the rest.
 | `BANSOS_LOG=json` | JSON log lines instead of text |
 | `BANSOS_RATE_LIMIT` | requests per minute per client IP, split into `/v1/*` and dashboard buckets (default 300) |
 | `NO_UPDATE_NOTIFIER=1` | turn off the daily npm update check |
+| `BANSOS_WARP_AUTO=0` | disable reactive WARP /64 recovery on OpenCode 429/403 |
+| `BANSOS_WARP_AUTO_SETUP=0` | never auto-install the wgcf + wireproxy binaries |
+| `BANSOS_WARP_PROACTIVE=0` | disable proactive /64 rotation (default on) |
+| `BANSOS_WARP_ROTATE_EVERY`, `BANSOS_WARP_ROTATE_MINUTES` | tune proactive rotation (default 20 turns / 20 min) |
+| `WARP_PROXY_PORT` | local wireproxy port (default 42901) |
+| `BANSOS_WARP_AUTO=0` | disable reactive WARP /64 recovery on OpenCode 429/403 |
+| `BANSOS_WARP_AUTO_SETUP=0` | never auto-install the wgcf + wireproxy binaries |
+| `BANSOS_WARP_PROACTIVE=0` | disable proactive /64 rotation (default on) |
+| `BANSOS_WARP_ROTATE_EVERY`, `BANSOS_WARP_ROTATE_MINUTES` | tune proactive rotation (default 20 turns / 20 min) |
+| `WARP_PROXY_PORT` | local wireproxy port (default 42901) |
 
 One knob lives outside the environment: `maxBodyBytes` caps an inbound request body (default 10 MB, clamped to 1 MB–256 MB) and takes a restart. Set it under Settings → Daemon, or as `"maxBodyBytes"` in `~/.bansos/config.json`, when a harness sends base64 screenshots or PDFs and the daemon answers `413`.
 
@@ -145,7 +158,7 @@ Multi-stage build on `node:22-alpine` (~58 MB), state in the `bansos-data` volum
 | nothing answers on 17070 | `bansos status`, then `bansos doctor` |
 | port already taken | the daemon auto-bumps over 17070-17090; set `--port N` to pin it |
 | `403` from Zen | that model is parked for 30 minutes and the request fails over; send `x-bansos-no-failover: 1` to see the raw error |
-| one model keeps returning `429` | `bansos ping <model>`, pick another free model, or let failover do it |
+| one model keeps returning `429` | `bansos ping <model>`, pick another free model, or let failover do it; for OpenCode quota walls run `bansos warp on` to rotate the egress /64 |
 | harness sees no models | re-run `bansos setup <harness>` after `bansos refresh` |
 | `413 request body too large` | raise the request body cap under Settings → Daemon, or `maxBodyBytes` in `~/.bansos/config.json` (up to 256 MB), then `bansos restart` |
 
@@ -153,7 +166,7 @@ Multi-stage build on `node:22-alpine` (~58 MB), state in the `bansos-data` volum
 
 `GET /v1/models` · `POST /v1/chat/completions` · `POST /v1/responses` · `POST /v1/messages` · `GET /healthz`
 
-Admin (dashboard, local only): `/bansos/status`, `/bansos/config`, `/bansos/adapters`, `/bansos/relay`, `/bansos/usage`, `/bansos/events`, `/bansos/autostart`, `/bansos/refresh`.
+Admin (dashboard, local only): `/bansos/status`, `/bansos/config`, `/bansos/adapters`, `/bansos/relay`, `/bansos/warp`, `/bansos/usage`, `/bansos/events`, `/bansos/autostart`, `/bansos/refresh`.
 
 ## Development
 
@@ -171,7 +184,7 @@ npm test
 
 ## Docs
 
-[Architecture](docs/architecture.md) · [Wire protocols](docs/protocols.md) · [Harnesses](docs/harnesses.md) · [Upstreams, catalog & relay](docs/upstreams.md) · [Contributing](CONTRIBUTING.md) · [Model list](https://ihsan-ramadhan.github.io/bansos-router/)
+[Architecture](docs/architecture.md) · [Wire protocols](docs/protocols.md) · [Harnesses](docs/harnesses.md) · [Upstreams, catalog & relay](docs/upstreams.md) · [WARP /64 hop egress](docs/warp.md) · [Contributing](CONTRIBUTING.md) · [Model list](https://ihsan-ramadhan.github.io/bansos-router/)
 
 ## License
 

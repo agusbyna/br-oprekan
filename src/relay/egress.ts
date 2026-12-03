@@ -13,18 +13,53 @@ export interface KnownRelay {
   addedAt?: string;
 }
 
+// Userspace WARP /64 hop egress. `proxyUrl` points at an external HTTP CONNECT
+// proxy instead of the managed wgcf + wireproxy tunnel (then no hops happen).
+export interface WarpConfig {
+  enabled: boolean;
+  proxyUrl?: string;
+  autoHop?: boolean;
+  proactive?: boolean;
+  maxHops?: number;
+}
+
+export const DEFAULT_WARP_CONFIG: WarpConfig = {
+  enabled: false,
+  autoHop: true,
+  proactive: true,
+  maxHops: 2,
+};
+
+export function normalizeWarpConfig(raw: unknown): WarpConfig | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const w = raw as Record<string, unknown>;
+  const proxyUrl = typeof w.proxyUrl === "string" ? w.proxyUrl.trim() : "";
+  return {
+    enabled: Boolean(w.enabled),
+    ...(proxyUrl ? { proxyUrl } : {}),
+    autoHop: w.autoHop !== false,
+    proactive: w.proactive !== false,
+    ...(typeof w.maxHops === "number" && w.maxHops > 0
+      ? { maxHops: Math.floor(w.maxHops) }
+      : {}),
+  };
+}
+
 export interface RelayState {
   enabled: boolean;
   url: string;
   relays: KnownRelay[];
+  warp?: WarpConfig;
 }
 
 export function loadRelayState(): RelayState {
   const s = readJson<RelayState>(RELAY_STATE_FILE);
+  const warp = normalizeWarpConfig(s?.warp);
   return {
     enabled: Boolean(s?.enabled),
     url: typeof s?.url === "string" ? s.url : "",
     relays: Array.isArray(s?.relays) ? s.relays : [],
+    ...(warp ? { warp } : {}),
   };
 }
 

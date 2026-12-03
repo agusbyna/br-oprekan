@@ -176,20 +176,32 @@ export default async function (pi: ExtensionAPI) {
       }
       const liveModels = await fetchModels(registeredEndpoint);
       let relayInfo = "";
+      let warpInfo = "";
       try {
         const res = await fetch(healthzUrl(registeredEndpoint), { signal: AbortSignal.timeout(1000) });
         if (res.ok) {
-          const body = (await res.json()) as { relay?: { enabled: boolean; url: string } };
+          const body = (await res.json()) as {
+            relay?: { enabled: boolean; url: string };
+            warp?: { enabled: boolean; active: boolean; running: boolean };
+          };
           if (body.relay?.enabled && body.relay.url) {
             relayInfo = `, relay: ${body.relay.url}`;
           } else {
             relayInfo = ", relay: off";
           }
+          if (body.warp?.active) {
+            warpInfo = `, warp: on (${body.warp.running ? "tunnel running" : "tunnel stopped"})`;
+          } else {
+            warpInfo = ", warp: off";
+          }
         }
       } catch {
         // ignore
       }
-      ctx.ui.notify(`pi-bansos-router v${EXTENSION_VERSION} · daemon online (${liveModels.length} models${relayInfo})`, "info");
+      ctx.ui.notify(
+        `pi-bansos-router v${EXTENSION_VERSION} · daemon online (${liveModels.length} models${relayInfo}${warpInfo})`,
+        "info",
+      );
 
       const update = await checkExtensionUpdate();
       if (update.hasUpdate) {

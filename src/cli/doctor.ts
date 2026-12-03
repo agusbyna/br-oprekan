@@ -3,7 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { ADAPTERS } from "../adapters";
-import { effectiveBind, effectivePort, loadConfig, loadConfigWarnings } from "../daemon/state";
+import { effectiveBind, effectivePort, loadConfig, loadConfigWarnings, BANSOS_DIR } from "../daemon/state";
+import { loadRelayState } from "../relay/egress";
 import { START_MARKER } from "../adapters/types";
 import { expandHome, parseJsonc } from "./write";
 import { checkUpdate, updateNotice } from "../update";
@@ -46,6 +47,22 @@ export async function runDoctor(_argv: string[]): Promise<number> {
     console.log(`✓ autostart   on (${autostart.manager})`);
   } else {
     console.log(`· autostart   off${autostart.supported ? " (bansos autostart on)" : ""}`);
+  }
+
+  // WARP /64 hop egress (OpenCode lane)
+  const warp = loadRelayState().warp;
+  if (warp?.enabled || warp?.proxyUrl) {
+    const binDir = path.join(process.env.BANSOS_WARP_DIR || path.join(BANSOS_DIR, "warp"), "bin");
+    const ext = process.platform === "win32" ? ".exe" : "";
+    const managed = !warp.proxyUrl;
+    const installed = ["wgcf", "wireproxy"].every((b) => fs.existsSync(path.join(binDir, `${b}${ext}`)));
+    if (managed && !installed) {
+      console.log(`✓ warp        on (managed /64 hop, binaries missing — bansos warp setup)`);
+    } else {
+      console.log(`✓ warp        on (${warp.proxyUrl ?? "managed /64 hop"}, proactive ${warp.proactive !== false ? "on" : "off"})`);
+    }
+  } else {
+    console.log(`· warp        off${loadConfig().security.mode === "strict" ? " (locked by strict mode)" : " (bansos warp on)"}`);
   }
   // zen models readiness
   const whichCmd = process.platform === "win32" ? "where" : "which";

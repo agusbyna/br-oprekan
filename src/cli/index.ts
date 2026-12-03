@@ -40,6 +40,7 @@ import { restartManaged, runAutostart } from "./autostart";
 import { runDoctor } from "./doctor";
 import { runPing } from "./ping";
 import { runRelay } from "./relay";
+import { runWarp } from "./warp";
 import { runSetup } from "./setup";
 import { runDaemon, DEFAULT_PORT, MAX_PORT } from "../daemon";
 import { BANSOS_DIR, STATE_FILE, effectiveBind, effectivePort, readJson, runningDaemonUrl, startArgs, type StartFlags } from "../daemon/state";
@@ -63,6 +64,7 @@ Commands:
   logs        tail the daemon log live
   usage       show request usage + token totals (--json)
   relay       manage relay egress
+  warp        WARP /64 hop egress for the OpenCode lane (on/off/status/hop/setup)
   autostart   start the daemon when you log in (on/off/status)
   doctor      diagnose setup
   backup      export config, usage history, and relay state to json
@@ -135,6 +137,33 @@ Notes:
   daemon. After moving node or reinstalling bansos elsewhere, run "on" again.
 
 Exit codes: 0 success, 1 unsupported system or the service manager failed.
+`,
+  warp: `bansos warp - userspace WireGuard /64 hop egress for OpenCode
+
+Usage:
+  bansos warp <command>
+
+Commands:
+  on / off           enable or disable the WARP egress lane
+  status [--json]    show engine status, config, and proactive summary
+  hop                force a /64 rotation right now
+  setup              install the wgcf + wireproxy binaries (auto-run on first need)
+  proactive on|off   toggle proactive /64 rotation (default on)
+  stop               stop the wireproxy tunnel
+
+Notes:
+  OpenCode meters its free tier per egress IP. WARP rotates a fresh IPv6 /64
+  when the quota wall is hit (reactive) or ahead of it (proactive: every
+  20 turns or 20 minutes on the same block). The hop preserves the BoringSSL
+  JA4 TLS fingerprint so the upstream sees the same ClientHello.
+  In strict security mode WARP is disabled and locked.
+
+Environment:
+  BANSOS_WARP_AUTO=0       disable reactive auto-recovery on 429/403
+  BANSOS_WARP_AUTO_SETUP=0 disable auto-install of binaries on first recovery
+  BANSOS_WARP_PROACTIVE=0  disable proactive rotation
+  BANSOS_WARP_ROTATE_EVERY=N    rotate after N turns (default 20)
+  BANSOS_WARP_ROTATE_MINUTES=M  rotate after M minutes on same /64 (default 20)
 `,
   stop: `bansos stop - stop the daemon recorded in state.json (SIGTERM, then SIGKILL after 5s)
 
@@ -346,6 +375,8 @@ async function main(): Promise<number> {
       return runUsage(json);
     case "relay":
       return runRelay(args.slice(1));
+    case "warp":
+      return runWarp(args.slice(1));
     case "autostart":
       return runAutostart(args.slice(1), json);
     case "doctor":
@@ -757,6 +788,7 @@ interface DaemonStatus {
   modelCount: number;
   models: string[];
   relay?: { enabled: boolean; url: string };
+  warp?: { enabled: boolean; active: boolean; running: boolean; installed: boolean; lastIp: string | null };
 }
 
 // find daemons across the configured port, state.json's port, and the auto-bump range
@@ -820,6 +852,11 @@ async function runStatus(json: boolean): Promise<number> {
       console.log(`relay:    on (${d.relay.url})`);
     } else {
       console.log(`relay:    off (direct)`);
+    }
+    if (d.warp?.active) {
+      console.log(`warp:     on (${d.warp.running ? "tunnel running" : "tunnel stopped"}${d.warp.lastIp ? `, ${d.warp.lastIp}` : ""})`);
+    } else {
+      console.log(`warp:     off (direct)`);
     }
     console.log(`alive:    ${d.models.join(", ") || "(none)"}`);
     if (i < daemons.length - 1) console.log("");

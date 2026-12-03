@@ -11,6 +11,13 @@ export interface DaemonStatus {
     enabled: boolean;
     url: string;
   };
+  warp?: {
+    enabled: boolean;
+    active: boolean;
+    running: boolean;
+    installed?: boolean;
+    lastIp?: string | null;
+  };
   security?: {
     mode: "normal" | "strict";
     dlp?: "redact" | "block";
