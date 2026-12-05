@@ -21,6 +21,10 @@ jobs:
   publish:
     name: Check the catalog and build the page
     runs-on: ubuntu-latest
+    # a fork has no Pages site and configure-pages fails hard without one, so the job reports
+    # whether this repository publishes Pages from Actions and the deploy job follows that
+    outputs:
+      pages: ${{ steps.pages.outputs.enabled }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -38,10 +42,37 @@ jobs:
       - name: Build the page
         run: npx tsx scripts/models-page.ts site
 
+      # only a Pages site built by Actions can take this run's artifact: without one, or with
+      # Pages serving a branch instead, the upload and deploy would fail and take the catalog
+      # check down with them, so the run stops here and says why. a read that fails for any
+      # other reason is left to configure-pages, which fails loudly as it always did
+      - name: Check that Pages publishes from Actions
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if build_type=$(gh api "repos/$REPO/pages" --jq '.build_type' 2>/dev/null); then
+            if [ "$build_type" = "workflow" ]; then
+              echo "enabled=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "enabled=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::Pages for $REPO serves a branch (build type: $build_type), so this run checks the catalog and skips the deploy"
+            fi
+          elif gh api "repos/$REPO/pages" 2>&1 | grep -q "HTTP 404"; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$REPO has no Pages site, so this run checks the catalog and skips the upload and deploy"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::could not read the Pages site of $REPO, so Configure Pages decides whether this run publishes"
+          fi
+
       - name: Configure Pages
+        if: steps.pages.outputs.enabled == 'true'
         uses: actions/configure-pages@v6
 
       - name: Upload
+        if: steps.pages.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
@@ -55,6 +86,7 @@ jobs:
   deploy:
     name: Publish to Pages
     needs: publish
+    if: needs.publish.outputs.pages == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
